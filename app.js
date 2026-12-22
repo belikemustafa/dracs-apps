@@ -1,10 +1,150 @@
 (function () {
   'use strict';
 
-  const STORAGE_BLUR_KEY = 'cinespotle_bg_blur_v1';
-  const STORAGE_SOUND_KEY = 'cinespotle_sound_enabled_v1';
+  const STORAGE_THEME_KEY = 'dracs_apps_theme_v1';
+  const STORAGE_BLUR_KEY = 'dracs_apps_bg_blur_v1';
+  const STORAGE_SOUND_KEY = 'dracs_apps_sound_enabled_v1';
   const ALLOWED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/ogg']);
-  const MAX_CUSTOM_VIDEO_BYTES = 250 * 1024 * 1024; // 250 MB safety cap
+  const MAX_CUSTOM_VIDEO_BYTES = 250 * 1024 * 1024;
+  const APP_COUNT = 12;
+
+  const THEMES = {
+    winter: {
+      name: 'Winter',
+      badge: 'Winter Edition',
+      themeColor: '#050c18',
+      note: 659.25,
+      aura: [125, 211, 252, 0.14],
+      edge: [125, 211, 252, 0.08],
+      sky: ['#071629', '#0c2340', '#040a14'],
+      blobs: [
+        { c0: 'rgba(125, 211, 252, 0.34)', c1: 'rgba(56, 189, 248, 0.12)' },
+        { c0: 'rgba(165, 243, 252, 0.26)', c1: 'rgba(14, 165, 233, 0.09)' },
+        { c0: 'rgba(110, 231, 183, 0.20)', c1: 'rgba(59, 130, 246, 0.08)' },
+      ],
+      particleMode: 'snow',
+    },
+    spring: {
+      name: 'Spring',
+      badge: 'Spring Blossom',
+      themeColor: '#130916',
+      note: 739.99,
+      aura: [249, 168, 212, 0.15],
+      edge: [244, 114, 182, 0.08],
+      sky: ['#2b1332', '#1d0d24', '#100713'],
+      blobs: [
+        { c0: 'rgba(249, 168, 212, 0.34)', c1: 'rgba(244, 114, 182, 0.12)' },
+        { c0: 'rgba(167, 243, 208, 0.22)', c1: 'rgba(52, 211, 153, 0.08)' },
+        { c0: 'rgba(253, 230, 138, 0.18)', c1: 'rgba(232, 121, 249, 0.09)' },
+      ],
+      particleMode: 'petals',
+    },
+    summer: {
+      name: 'Summer',
+      badge: 'Summer Coast',
+      themeColor: '#11100a',
+      note: 783.99,
+      aura: [251, 191, 36, 0.15],
+      edge: [45, 212, 191, 0.08],
+      sky: ['#3d2310', '#1c2833', '#0c1218'],
+      blobs: [
+        { c0: 'rgba(251, 191, 36, 0.38)', c1: 'rgba(249, 115, 22, 0.14)' },
+        { c0: 'rgba(45, 212, 191, 0.28)', c1: 'rgba(14, 165, 233, 0.1)' },
+        { c0: 'rgba(253, 224, 71, 0.22)', c1: 'rgba(245, 158, 11, 0.08)' },
+      ],
+      particleMode: 'fireflies',
+    },
+    autumn: {
+      name: 'Autumn',
+      badge: 'Autumn Ember',
+      themeColor: '#140a06',
+      note: 587.33,
+      aura: [251, 146, 60, 0.15],
+      edge: [234, 88, 12, 0.09],
+      sky: ['#3d180a', '#241007', '#110704'],
+      blobs: [
+        { c0: 'rgba(251, 146, 60, 0.36)', c1: 'rgba(234, 88, 12, 0.14)' },
+        { c0: 'rgba(252, 211, 77, 0.24)', c1: 'rgba(180, 83, 9, 0.1)' },
+        { c0: 'rgba(239, 68, 68, 0.22)', c1: 'rgba(154, 52, 18, 0.09)' },
+      ],
+      particleMode: 'leaves',
+    },
+    supernova: {
+      name: 'Supernova',
+      badge: 'Supernova Cosmos',
+      themeColor: '#04050b',
+      note: 880.0,
+      aura: [245, 185, 95, 0.14],
+      edge: [129, 140, 248, 0.07],
+      sky: ['#161030', '#0a0d1e', '#03040a'],
+      blobs: [
+        { c0: 'rgba(255, 224, 152, 0.42)', c1: 'rgba(245, 158, 11, 0.15)' },
+        { c0: 'rgba(34, 211, 238, 0.34)', c1: 'rgba(59, 130, 246, 0.1)' },
+        { c0: 'rgba(217, 70, 239, 0.32)', c1: 'rgba(129, 140, 248, 0.12)' },
+      ],
+      particleMode: 'supernova',
+    },
+    berserk: {
+      name: 'Berserk',
+      badge: 'Eclipse of Iron',
+      themeColor: '#090304',
+      note: 440.0,
+      aura: [220, 38, 38, 0.18],
+      edge: [220, 38, 38, 0.12],
+      sky: ['#2b060b', '#140406', '#070203'],
+      blobs: [
+        { c0: 'rgba(220, 38, 38, 0.42)', c1: 'rgba(127, 29, 29, 0.16)' },
+        { c0: 'rgba(248, 113, 113, 0.22)', c1: 'rgba(69, 10, 10, 0.12)' },
+        { c0: 'rgba(229, 231, 235, 0.12)', c1: 'rgba(153, 27, 27, 0.08)' },
+      ],
+      particleMode: 'berserk',
+    },
+    onepiece: {
+      name: 'One Piece',
+      badge: 'Grand Line Voyage',
+      themeColor: '#061326',
+      note: 783.99,
+      aura: [250, 204, 21, 0.16],
+      edge: [56, 189, 248, 0.1],
+      sky: ['#103b66', '#08203f', '#040d1b'],
+      blobs: [
+        { c0: 'rgba(250, 204, 21, 0.34)', c1: 'rgba(234, 179, 8, 0.12)' },
+        { c0: 'rgba(56, 189, 248, 0.32)', c1: 'rgba(2, 132, 199, 0.12)' },
+        { c0: 'rgba(239, 68, 68, 0.22)', c1: 'rgba(185, 28, 28, 0.08)' },
+      ],
+      particleMode: 'onepiece',
+    },
+    naruto: {
+      name: 'Naruto',
+      badge: 'Konoha Chakra',
+      themeColor: '#0b0a18',
+      note: 698.46,
+      aura: [249, 115, 22, 0.16],
+      edge: [56, 189, 248, 0.1],
+      sky: ['#2e1718', '#171535', '#090814'],
+      blobs: [
+        { c0: 'rgba(249, 115, 22, 0.38)', c1: 'rgba(234, 88, 12, 0.14)' },
+        { c0: 'rgba(56, 189, 248, 0.3)', c1: 'rgba(37, 99, 235, 0.1)' },
+        { c0: 'rgba(253, 224, 71, 0.2)', c1: 'rgba(249, 115, 22, 0.08)' },
+      ],
+      particleMode: 'naruto',
+    },
+    chainsawman: {
+      name: 'Chainsaw Man',
+      badge: 'Public Safety Noir',
+      themeColor: '#0a090b',
+      note: 523.25,
+      aura: [250, 204, 21, 0.16],
+      edge: [239, 68, 68, 0.12],
+      sky: ['#2a0a0f', '#151114', '#080709'],
+      blobs: [
+        { c0: 'rgba(239, 68, 68, 0.36)', c1: 'rgba(153, 27, 27, 0.14)' },
+        { c0: 'rgba(250, 204, 21, 0.26)', c1: 'rgba(202, 138, 4, 0.1)' },
+        { c0: 'rgba(244, 244, 245, 0.12)', c1: 'rgba(239, 68, 68, 0.08)' },
+      ],
+      particleMode: 'chainsawman',
+    },
+  };
 
   const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   let prefersReducedMotion = Boolean(motionQuery && motionQuery.matches);
@@ -89,7 +229,7 @@
   });
 
   // =========================================================================
-  // 1. Toast Notification Helper (Pauses Timer When Tab Hidden)
+  // 1. Toast Notification Helper
   // =========================================================================
   const statusToast = document.getElementById('status-toast');
   const statusToastText = document.getElementById('status-toast-text');
@@ -114,7 +254,7 @@
     }
   }
 
-  function showToast(message, duration = 2100) {
+  function showToast(message, duration = 2000) {
     if (!statusToast || !statusToastText) return;
     statusToastText.textContent = String(message);
     statusToast.classList.add('is-open');
@@ -122,7 +262,7 @@
   }
 
   // =========================================================================
-  // 2. Subtle Web Audio Cosmic Hover & Launch Chimes
+  // 2. Subtle Web Audio Hover & Launch Chimes
   // =========================================================================
   const soundToggle = document.getElementById('sound-toggle');
   const soundIconOn = document.getElementById('sound-icon-on');
@@ -134,10 +274,7 @@
   function syncSoundUi() {
     if (!soundToggle) return;
     soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-    soundToggle.setAttribute(
-      'aria-label',
-      soundEnabled ? 'Mute hover chimes' : 'Enable hover chimes'
-    );
+    soundToggle.setAttribute('aria-label', soundEnabled ? 'Mute hover chimes' : 'Enable hover chimes');
     soundToggle.classList.toggle('pill-btn-muted', !soundEnabled);
     if (soundIconOn) soundIconOn.classList.toggle('is-hidden', !soundEnabled);
     if (soundIconOff) soundIconOff.classList.toggle('is-hidden', soundEnabled);
@@ -150,9 +287,7 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     } catch (_err) {
       return null;
@@ -170,11 +305,9 @@
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
       osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + duration);
-
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(volume, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
@@ -200,8 +333,16 @@
   }
 
   // =========================================================================
-  // 3. Background Galaxy Video Loader, Canvas Fallback & Blur Slider
+  // 3. Theme State, Popover Switcher & Video Integration
   // =========================================================================
+  const themeTriggerBtn = document.getElementById('theme-trigger-btn');
+  const activeThemeLabel = document.getElementById('active-theme-label');
+  const themePopover = document.getElementById('theme-popover');
+  const themePopoverClose = document.getElementById('theme-popover-close');
+  const themeOptionBtns = Array.from(document.querySelectorAll('.theme-option'));
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const backdropModeLabel = document.getElementById('backdrop-mode-label');
+
   const bgVideo = document.getElementById('bg-video');
   const bgMediaFiltered = document.getElementById('bg-media-filtered');
   const galaxyFallbackCanvas = document.getElementById('galaxy-fallback-canvas');
@@ -211,23 +352,65 @@
   const videoFileInput = document.getElementById('video-file-input');
   const videoPickerBtn = document.getElementById('video-picker-btn');
   const videoDropOverlay = document.getElementById('video-drop-overlay');
-  const backdropModeLabel = document.getElementById('backdrop-mode-label');
+
+  let currentTheme =
+    document.documentElement.dataset.theme && THEMES[document.documentElement.dataset.theme]
+      ? document.documentElement.dataset.theme
+      : 'winter';
 
   let customVideoObjectUrl = null;
+  let customVideoLoaded = false;
+  let bgVideoReady = false;
   let bgVideoActive = false;
   let galaxyRafId = null;
 
+  function hasNativePopover() {
+    return Boolean(themePopover && typeof themePopover.showPopover === 'function');
+  }
+
+  function closeThemePopover() {
+    if (!themePopover) return;
+    if (hasNativePopover()) {
+      try {
+        if (themePopover.matches(':popover-open')) themePopover.hidePopover();
+      } catch (_err) {
+        // ignore
+      }
+    } else {
+      themePopover.classList.remove(':popover-open');
+    }
+  }
+
+  function toggleThemePopover() {
+    if (!themePopover) return;
+    if (hasNativePopover()) {
+      try {
+        themePopover.togglePopover();
+      } catch (_err) {
+        // ignore
+      }
+    } else {
+      themePopover.classList.toggle(':popover-open');
+    }
+  }
+
+  if (themePopoverClose) {
+    themePopoverClose.addEventListener('click', closeThemePopover);
+  }
+
+  if (themeTriggerBtn && !hasNativePopover()) {
+    themeTriggerBtn.addEventListener('click', toggleThemePopover);
+  }
+
   function updateBlur(val, persist = false) {
     const numeric = parseFloat(val);
-    const clamped = Number.isNaN(numeric) ? 9 : Math.max(0, Math.min(24, numeric));
+    const clamped = Number.isNaN(numeric) ? 5 : Math.max(0, Math.min(24, numeric));
     document.documentElement.style.setProperty('--bg-blur', `${clamped}px`);
     if (blurSlider && String(blurSlider.value) !== String(clamped)) {
       blurSlider.value = String(clamped);
     }
     if (blurValue) blurValue.textContent = `${clamped}px`;
-    if (persist) {
-      safeStorageSet(STORAGE_BLUR_KEY, String(clamped));
-    }
+    if (persist) safeStorageSet(STORAGE_BLUR_KEY, String(clamped));
   }
 
   if (blurSlider) {
@@ -236,11 +419,51 @@
     blurSlider.addEventListener('input', (e) => updateBlur(e.target.value, true));
   }
 
+  function syncBackdropVideoForTheme() {
+    const t = THEMES[currentTheme] || THEMES.winter;
+    const shouldShowVideo = Boolean(bgVideo && (customVideoLoaded || (currentTheme === 'supernova' && bgVideoReady)));
+
+    if (shouldShowVideo) {
+      bgVideoActive = true;
+      bgVideo.classList.add('is-playing');
+      if (prefersReducedMotion) {
+        bgVideo.pause();
+      } else if (!document.hidden) {
+        bgVideo.play().catch(() => {});
+      }
+      if (galaxyRafId) {
+        window.cancelAnimationFrame(galaxyRafId);
+        galaxyRafId = null;
+      }
+    } else {
+      bgVideoActive = false;
+      if (bgVideo) {
+        bgVideo.classList.remove('is-playing');
+        if (!bgVideo.paused) bgVideo.pause();
+      }
+      if (galaxyFallbackCtx) {
+        resizeGalaxyFallback();
+        if (!galaxyRafId) {
+          galaxyRafId = window.requestAnimationFrame(renderThemeBackdrop);
+        }
+      }
+    }
+
+    if (backdropModeLabel) {
+      backdropModeLabel.textContent = customVideoLoaded
+        ? `Custom Video · ${t.name} · ${APP_COUNT} Apps`
+        : `${t.badge} · ${APP_COUNT} Apps`;
+    }
+  }
+
+  // =========================================================================
+  // 4. Theme Backdrop Canvas (Aurora / Eclipse / Chakra / Nebula / Seasons)
+  // =========================================================================
   let galW = 1;
   let galH = 1;
-  const galArms = Array.from({ length: 140 }, (_, i) => {
+  const galArms = Array.from({ length: 120 }, (_, i) => {
     const arm = i % 3;
-    const frac = i / 140;
+    const frac = i / 120;
     const angle = arm * ((Math.PI * 2) / 3) + frac * 5.2 + Math.sin(i * 12.9898) * 0.45;
     const palette = [
       [255, 226, 150],
@@ -251,9 +474,9 @@
     return {
       angle,
       radius: 0.05 + frac * 0.44,
-      size: 1.4 + (1 - frac) * 3.8,
+      size: 1.4 + (1 - frac) * 3.6,
       col: palette[i % palette.length],
-      alpha: 0.25 + (1 - frac) * 0.55,
+      alpha: 0.25 + (1 - frac) * 0.52,
     };
   });
 
@@ -267,27 +490,35 @@
     galaxyFallbackCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function renderGalaxyFallback(ts) {
+  function renderThemeBackdrop(ts) {
     galaxyRafId = null;
     if (!galaxyFallbackCtx || bgVideoActive) return;
     if (galW <= 1 || galH <= 1) resizeGalaxyFallback();
-    const t = (ts || performance.now()) * 0.00018;
+    const t = prefersReducedMotion ? 0 : (ts || performance.now()) * 0.00022;
     const cx = galW * 0.5;
-    const cy = galH * 0.48;
+    const cy = galH * 0.44;
     const span = Math.min(galW, galH);
+    const cfg = THEMES[currentTheme] || THEMES.winter;
 
+    // 1. Base Sky Gradient
     galaxyFallbackCtx.globalCompositeOperation = 'source-over';
-    galaxyFallbackCtx.fillStyle = '#03040a';
+    const skyGrad = galaxyFallbackCtx.createLinearGradient(0, 0, 0, galH);
+    skyGrad.addColorStop(0, cfg.sky[0]);
+    skyGrad.addColorStop(0.55, cfg.sky[1]);
+    skyGrad.addColorStop(1, cfg.sky[2]);
+    galaxyFallbackCtx.fillStyle = skyGrad;
     galaxyFallbackCtx.fillRect(0, 0, galW, galH);
 
+    // 2. Soft Drifting Atmospheric Blobs
     galaxyFallbackCtx.globalCompositeOperation = 'screen';
-    const blobs = [
-      { x: cx, y: cy, r: span * 0.42, c0: 'rgba(255, 224, 152, 0.45)', c1: 'rgba(245, 158, 11, 0.16)' },
-      { x: cx - span * 0.22 * Math.cos(t), y: cy - span * 0.12 * Math.sin(t), r: span * 0.46, c0: 'rgba(34, 211, 238, 0.34)', c1: 'rgba(59, 130, 246, 0.1)' },
-      { x: cx + span * 0.24 * Math.cos(t * 0.9), y: cy + span * 0.14 * Math.sin(t * 0.9), r: span * 0.48, c0: 'rgba(217, 70, 239, 0.32)', c1: 'rgba(129, 140, 248, 0.12)' },
+    const positions = [
+      { x: cx + span * 0.08 * Math.sin(t * 0.8), y: cy - span * 0.14, r: span * 0.52 },
+      { x: cx - span * 0.28 * Math.cos(t * 0.7), y: cy + span * 0.06 * Math.sin(t), r: span * 0.48 },
+      { x: cx + span * 0.28 * Math.cos(t * 0.6), y: cy + span * 0.12 * Math.cos(t * 0.8), r: span * 0.46 },
     ];
-    blobs.forEach((b) => {
-      const g = galaxyFallbackCtx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
+    cfg.blobs.forEach((b, idx) => {
+      const p = positions[idx % positions.length];
+      const g = galaxyFallbackCtx.createRadialGradient(p.x, p.y, 6, p.x, p.y, p.r);
       g.addColorStop(0, b.c0);
       g.addColorStop(0.5, b.c1);
       g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -295,75 +526,89 @@
       galaxyFallbackCtx.fillRect(0, 0, galW, galH);
     });
 
-    for (let i = 0; i < galArms.length; i++) {
-      const st = galArms[i];
-      const a = st.angle + (prefersReducedMotion ? 0 : t * 0.55);
-      const x = cx + Math.cos(a) * st.radius * galW * 0.86;
-      const y = cy + Math.sin(a) * st.radius * galH * 0.72;
-      const g = galaxyFallbackCtx.createRadialGradient(x, y, 0, x, y, st.size * 3.5);
-      g.addColorStop(0, `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${st.alpha.toFixed(2)})`);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      galaxyFallbackCtx.fillStyle = g;
+    // 3. Theme-Signature Backdrop Motif
+    if (currentTheme === 'winter') {
+      // Soft Northern Lights Aurora Ribbon
+      galaxyFallbackCtx.save();
+      for (let band = 0; band < 2; band++) {
+        galaxyFallbackCtx.beginPath();
+        const baseY = galH * (0.2 + band * 0.12);
+        galaxyFallbackCtx.moveTo(0, baseY);
+        for (let x = 0; x <= galW; x += 60) {
+          const wave = Math.sin(x * 0.004 + t * 2.2 + band * 1.9) * 34 + Math.cos(x * 0.008 - t * 1.5) * 18;
+          galaxyFallbackCtx.lineTo(x, baseY + wave);
+        }
+        galaxyFallbackCtx.lineWidth = band === 0 ? 52 : 34;
+        galaxyFallbackCtx.strokeStyle = band === 0 ? 'rgba(56, 189, 248, 0.14)' : 'rgba(110, 231, 183, 0.11)';
+        galaxyFallbackCtx.stroke();
+      }
+      galaxyFallbackCtx.restore();
+    } else if (currentTheme === 'berserk') {
+      // Iconic Crimson Eclipse Halo
+      const ex = cx;
+      const ey = galH * 0.26;
+      const er = Math.min(galW, galH) * 0.14;
+      const corona = galaxyFallbackCtx.createRadialGradient(ex, ey, er * 0.82, ex, ey, er * 2.5);
+      corona.addColorStop(0, 'rgba(248, 113, 113, 0.65)');
+      corona.addColorStop(0.28, 'rgba(220, 38, 38, 0.34)');
+      corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      galaxyFallbackCtx.fillStyle = corona;
       galaxyFallbackCtx.beginPath();
-      galaxyFallbackCtx.arc(x, y, st.size * 3.5, 0, Math.PI * 2);
+      galaxyFallbackCtx.arc(ex, ey, er * 2.5, 0, Math.PI * 2);
       galaxyFallbackCtx.fill();
+
+      galaxyFallbackCtx.globalCompositeOperation = 'source-over';
+      galaxyFallbackCtx.fillStyle = '#070203';
+      galaxyFallbackCtx.beginPath();
+      galaxyFallbackCtx.arc(ex, ey, er * 0.88, 0, Math.PI * 2);
+      galaxyFallbackCtx.fill();
+    } else if (currentTheme === 'chainsawman') {
+      // Gritty Industrial Hazard Accent Stripes
+      galaxyFallbackCtx.save();
+      galaxyFallbackCtx.globalCompositeOperation = 'screen';
+      galaxyFallbackCtx.strokeStyle = 'rgba(250, 204, 21, 0.08)';
+      galaxyFallbackCtx.lineWidth = 28;
+      for (let i = -2; i < 6; i++) {
+        const sx = i * 240 + ((t * 90) % 240);
+        galaxyFallbackCtx.beginPath();
+        galaxyFallbackCtx.moveTo(sx, 0);
+        galaxyFallbackCtx.lineTo(sx - galH * 0.55, galH);
+        galaxyFallbackCtx.stroke();
+      }
+      galaxyFallbackCtx.restore();
+    } else if (currentTheme === 'supernova') {
+      for (let i = 0; i < galArms.length; i++) {
+        const st = galArms[i];
+        const a = st.angle + (prefersReducedMotion ? 0 : t * 0.5);
+        const x = cx + Math.cos(a) * st.radius * galW * 0.86;
+        const y = cy + Math.sin(a) * st.radius * galH * 0.72;
+        const g = galaxyFallbackCtx.createRadialGradient(x, y, 0, x, y, st.size * 3.2);
+        g.addColorStop(0, `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${st.alpha.toFixed(2)})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        galaxyFallbackCtx.fillStyle = g;
+        galaxyFallbackCtx.beginPath();
+        galaxyFallbackCtx.arc(x, y, st.size * 3.2, 0, Math.PI * 2);
+        galaxyFallbackCtx.fill();
+      }
     }
 
     if (!prefersReducedMotion && !document.hidden) {
-      galaxyRafId = window.requestAnimationFrame(renderGalaxyFallback);
-    }
-  }
-
-  function markVideoReady(labelText) {
-    if (!bgVideo) return;
-    bgVideo.classList.add('is-playing');
-    bgVideoActive = true;
-    if (prefersReducedMotion) {
-      bgVideo.pause();
-    } else if (!document.hidden) {
-      bgVideo.play().catch(() => {});
-    }
-    if (backdropModeLabel && labelText) {
-      backdropModeLabel.textContent = labelText;
+      galaxyRafId = window.requestAnimationFrame(renderThemeBackdrop);
     }
   }
 
   if (bgVideo) {
-    bgVideo.addEventListener('playing', () => {
-      markVideoReady('Live Galaxy Video · 17 Destinations');
-    });
-    bgVideo.addEventListener('loadeddata', () => {
-      markVideoReady(
-        prefersReducedMotion
-          ? 'Still Galaxy Backdrop · 17 Destinations'
-          : 'Live Galaxy Video · 17 Destinations'
-      );
-    });
-    bgVideo.addEventListener('canplay', () => {
-      markVideoReady(
-        prefersReducedMotion
-          ? 'Still Galaxy Backdrop · 17 Destinations'
-          : 'Live Galaxy Video · 17 Destinations'
-      );
-    });
+    const onVideoReady = () => {
+      bgVideoReady = true;
+      syncBackdropVideoForTheme();
+    };
+    bgVideo.addEventListener('loadeddata', onVideoReady);
+    bgVideo.addEventListener('canplay', onVideoReady);
     bgVideo.addEventListener('error', () => {
-      bgVideoActive = false;
-      bgVideo.classList.remove('is-playing');
-      if (backdropModeLabel) {
-        backdropModeLabel.textContent = 'Cosmic Galaxy Hub · 17 Destinations';
-      }
-      if (!galaxyRafId) {
-        resizeGalaxyFallback();
-        galaxyRafId = window.requestAnimationFrame(renderGalaxyFallback);
-      }
+      bgVideoReady = false;
+      syncBackdropVideoForTheme();
     });
-    if (bgVideo.readyState >= 2) {
-      markVideoReady(
-        prefersReducedMotion
-          ? 'Still Galaxy Backdrop · 17 Destinations'
-          : 'Live Galaxy Video · 17 Destinations'
-      );
-    }
+    if (bgVideo.readyState >= 2) bgVideoReady = true;
   }
 
   function loadLocalVideoFile(file) {
@@ -378,29 +623,19 @@
       return;
     }
     try {
-      if (customVideoObjectUrl) {
-        URL.revokeObjectURL(customVideoObjectUrl);
-      }
+      if (customVideoObjectUrl) URL.revokeObjectURL(customVideoObjectUrl);
       customVideoObjectUrl = URL.createObjectURL(file);
+      customVideoLoaded = true;
       bgVideo.src = customVideoObjectUrl;
       bgVideo.load();
-      const safeName = Array.from(
-        String(file.name || 'video').replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g, '')
-      ).slice(0, 80).join('') || 'video';
-      if (prefersReducedMotion) {
-        markVideoReady('Custom Video Loaded · 17 Destinations');
-        showToast(`Loaded "${safeName}"`, 2100);
-        return;
-      }
-      bgVideo
-        .play()
-        .then(() => {
-          markVideoReady('Custom Video Active · 17 Destinations');
-          showToast(`Loaded "${safeName}"`, 2100);
-        })
-        .catch(() => {
-          markVideoReady('Custom Video Ready · 17 Destinations');
-        });
+      const safeName =
+        Array.from(
+          String(file.name || 'video').replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g, '')
+        )
+          .slice(0, 60)
+          .join('') || 'video';
+      syncBackdropVideoForTheme();
+      showToast(`Loaded "${safeName}"`, 2100);
     } catch (_err) {
       showToast('Could not load that video file', 2200);
     }
@@ -414,9 +649,7 @@
   });
 
   if (videoPickerBtn && videoFileInput) {
-    videoPickerBtn.addEventListener('click', () => {
-      videoFileInput.click();
-    });
+    videoPickerBtn.addEventListener('click', () => videoFileInput.click());
     videoFileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (file) loadLocalVideoFile(file);
@@ -424,7 +657,6 @@
     });
   }
 
-  // Drag-and-drop video replacement
   let dragDepth = 0;
   window.addEventListener('dragenter', (e) => {
     if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
@@ -435,11 +667,7 @@
       }
     }
   });
-
-  window.addEventListener('dragover', (e) => {
-    e.preventDefault();
-  });
-
+  window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('dragleave', () => {
     dragDepth = Math.max(0, dragDepth - 1);
     if (dragDepth === 0 && videoDropOverlay) {
@@ -447,7 +675,6 @@
       videoDropOverlay.setAttribute('aria-hidden', 'true');
     }
   });
-
   window.addEventListener('drop', (e) => {
     e.preventDefault();
     dragDepth = 0;
@@ -460,14 +687,15 @@
   });
 
   // =========================================================================
-  // 4. Subtle Shooting Stars Canvas (Pauses When Hidden or Reduced Motion)
+  // 5. Foreground 9-Theme Particle System (Snow, Petals, Leaves, Embers, etc.)
   // =========================================================================
   const shootingCanvas = document.getElementById('shooting-stars-canvas');
   const shootingCtx = shootingCanvas ? shootingCanvas.getContext('2d') : null;
   let shootW = 1;
   let shootH = 1;
+  let themeParticles = [];
   let shootingStars = [];
-  let nextShootDelay = 2400;
+  let nextShootDelay = 1800;
   let lastShootTimestamp = 0;
   let shootRafId = null;
 
@@ -479,6 +707,138 @@
     shootingCanvas.width = Math.floor(shootW * dpr);
     shootingCanvas.height = Math.floor(shootH * dpr);
     shootingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function seedThemeParticles() {
+    themeParticles = [];
+    shootingStars = [];
+    const mode = (THEMES[currentTheme] || THEMES.winter).particleMode;
+    const density = isCoarseTouch ? 0.65 : 1;
+
+    if (mode === 'snow') {
+      const count = Math.round(78 * density);
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 1.1 + Math.random() * 3.1,
+          vy: 18 + Math.random() * 44,
+          vx: -10 + Math.random() * 20,
+          phase: Math.random() * Math.PI * 2,
+          sway: 10 + Math.random() * 22,
+          alpha: 0.35 + Math.random() * 0.55,
+        });
+      }
+    } else if (mode === 'petals') {
+      const count = Math.round(46 * density);
+      const colors = ['#fbcfe8', '#f9a8d4', '#fdf2f8', '#f472b6'];
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 4 + Math.random() * 4.5,
+          vy: 22 + Math.random() * 34,
+          vx: 14 + Math.random() * 28,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 2.2,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.48 + Math.random() * 0.42,
+        });
+      }
+    } else if (mode === 'leaves') {
+      const count = Math.round(40 * density);
+      const colors = ['#fb923c', '#ea580c', '#fcd34d', '#dc2626', '#f59e0b'];
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 5 + Math.random() * 5,
+          vy: 26 + Math.random() * 40,
+          vx: -18 + Math.random() * 36,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 2.8,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.55 + Math.random() * 0.35,
+        });
+      }
+    } else if (mode === 'fireflies') {
+      const count = Math.round(48 * density);
+      const colors = ['253, 224, 71', '251, 191, 36', '45, 212, 191'];
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 2.2 + Math.random() * 3.5,
+          vy: -(8 + Math.random() * 18),
+          vx: (Math.random() - 0.5) * 18,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.35 + Math.random() * 0.55,
+        });
+      }
+    } else if (mode === 'berserk') {
+      const count = Math.round(62 * density);
+      const colors = ['239, 68, 68', '248, 113, 113', '251, 146, 60', '209, 213, 219'];
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 1.2 + Math.random() * 2.8,
+          vy: -(24 + Math.random() * 58),
+          vx: (Math.random() - 0.5) * 24,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.35 + Math.random() * 0.55,
+        });
+      }
+    } else if (mode === 'onepiece') {
+      const count = Math.round(54 * density);
+      const colors = ['250, 204, 21', '125, 211, 252', '254, 240, 138'];
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 1.5 + Math.random() * 3.2,
+          vy: -(12 + Math.random() * 24),
+          vx: 10 + Math.random() * 24,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.32 + Math.random() * 0.52,
+        });
+      }
+    } else if (mode === 'naruto') {
+      const count = Math.round(58 * density);
+      const colors = ['249, 115, 22', '56, 189, 248', '253, 224, 71'];
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 1.6 + Math.random() * 3.2,
+          vy: -(20 + Math.random() * 44),
+          vx: (Math.random() - 0.5) * 28,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.4 + Math.random() * 0.5,
+        });
+      }
+    } else if (mode === 'chainsawman') {
+      const count = Math.round(54 * density);
+      const colors = ['250, 204, 21', '239, 68, 68', '244, 244, 245'];
+      for (let i = 0; i < count; i++) {
+        themeParticles.push({
+          x: Math.random() * shootW,
+          y: Math.random() * shootH,
+          r: 1.4 + Math.random() * 2.6,
+          vy: 45 + Math.random() * 85,
+          vx: -(35 + Math.random() * 65),
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
+          alpha: 0.42 + Math.random() * 0.5,
+        });
+      }
+    }
   }
 
   function spawnShootingStar() {
@@ -499,7 +859,7 @@
     });
   }
 
-  function renderShootingStars(timestamp) {
+  function renderThemeParticles(timestamp) {
     shootRafId = null;
     if (!shootingCtx || document.hidden || prefersReducedMotion) return;
 
@@ -511,65 +871,129 @@
 
     if (shootW <= 1 || shootH <= 1) {
       resizeShootingCanvas();
+      seedThemeParticles();
     }
 
     shootingCtx.clearRect(0, 0, shootW, shootH);
+    const mode = (THEMES[currentTheme] || THEMES.winter).particleMode;
 
-    nextShootDelay -= dt * 1000;
-    if (nextShootDelay <= 0 && shootingStars.length < 2) {
-      spawnShootingStar();
-      nextShootDelay = 4200 + Math.random() * 5600;
+    if (mode === 'supernova') {
+      nextShootDelay -= dt * 1000;
+      if (nextShootDelay <= 0 && shootingStars.length < 2) {
+        spawnShootingStar();
+        nextShootDelay = 3600 + Math.random() * 5000;
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const fade = Math.sin((s.life / s.maxLife) * Math.PI);
+        const mag = Math.hypot(s.vx, s.vy) || 1;
+        const tailX = s.x - (s.vx / mag) * s.length;
+        const tailY = s.y - (s.vy / mag) * s.length;
+        const grad = shootingCtx.createLinearGradient(s.x, s.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 250, 232, ${(0.82 * fade).toFixed(3)})`);
+        grad.addColorStop(0.3, `rgba(253, 214, 138, ${(0.38 * fade).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(253, 214, 138, 0)');
+        shootingCtx.strokeStyle = grad;
+        shootingCtx.lineWidth = s.width;
+        shootingCtx.lineCap = 'round';
+        shootingCtx.beginPath();
+        shootingCtx.moveTo(s.x, s.y);
+        shootingCtx.lineTo(tailX, tailY);
+        shootingCtx.stroke();
+      }
+    } else if (mode === 'snow') {
+      for (let i = 0; i < themeParticles.length; i++) {
+        const p = themeParticles[i];
+        p.phase += dt * 1.15;
+        p.x += (p.vx + Math.sin(p.phase) * p.sway) * dt;
+        p.y += p.vy * dt;
+        if (p.y > shootH + 8) { p.y = -8; p.x = Math.random() * shootW; }
+        if (p.x > shootW + 8) p.x = -8;
+        if (p.x < -8) p.x = shootW + 8;
+
+        const g = shootingCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.8);
+        g.addColorStop(0, `rgba(240, 249, 255, ${p.alpha.toFixed(2)})`);
+        g.addColorStop(0.55, `rgba(186, 230, 253, ${(p.alpha * 0.55).toFixed(2)})`);
+        g.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        shootingCtx.fillStyle = g;
+        shootingCtx.beginPath();
+        shootingCtx.arc(p.x, p.y, p.r * 1.8, 0, Math.PI * 2);
+        shootingCtx.fill();
+      }
+    } else if (mode === 'petals' || mode === 'leaves') {
+      for (let i = 0; i < themeParticles.length; i++) {
+        const p = themeParticles[i];
+        p.phase += dt * 1.5;
+        p.rot += p.vrot * dt;
+        p.x += (p.vx + Math.sin(p.phase) * 26) * dt;
+        p.y += p.vy * dt;
+        if (p.y > shootH + 14) { p.y = -14; p.x = Math.random() * shootW; }
+        if (p.x > shootW + 14) p.x = -14;
+        if (p.x < -14) p.x = shootW + 14;
+
+        shootingCtx.save();
+        shootingCtx.translate(p.x, p.y);
+        shootingCtx.rotate(p.rot);
+        shootingCtx.globalAlpha = p.alpha;
+        shootingCtx.fillStyle = p.color;
+        shootingCtx.beginPath();
+        const scaleY = 0.45 + 0.55 * Math.abs(Math.cos(p.phase));
+        shootingCtx.ellipse(0, 0, p.r, p.r * (mode === 'petals' ? 0.55 : 0.72) * scaleY, 0, 0, Math.PI * 2);
+        shootingCtx.fill();
+        shootingCtx.restore();
+      }
+    } else if (mode === 'chainsawman') {
+      for (let i = 0; i < themeParticles.length; i++) {
+        const p = themeParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y > shootH + 16 || p.x < -16) {
+          p.x = Math.random() * (shootW + 160);
+          p.y = -12;
+        }
+        shootingCtx.strokeStyle = `rgba(${p.color}, ${p.alpha.toFixed(2)})`;
+        shootingCtx.lineWidth = p.r * 0.7;
+        shootingCtx.lineCap = 'round';
+        shootingCtx.beginPath();
+        shootingCtx.moveTo(p.x, p.y);
+        shootingCtx.lineTo(p.x - p.vx * 0.08, p.y - p.vy * 0.08);
+        shootingCtx.stroke();
+      }
+    } else {
+      // Rising glowing motes / embers / chakra / treasure sparkles
+      for (let i = 0; i < themeParticles.length; i++) {
+        const p = themeParticles[i];
+        p.phase += dt * 2.2;
+        p.x += (p.vx + Math.sin(p.phase) * 16) * dt;
+        p.y += p.vy * dt;
+        if (p.y < -12) { p.y = shootH + 12; p.x = Math.random() * shootW; }
+        if (p.x > shootW + 12) p.x = -12;
+        if (p.x < -12) p.x = shootW + 12;
+
+        const twinkle = 0.55 + 0.45 * Math.sin(p.phase * 1.4);
+        const a = p.alpha * twinkle;
+        const g = shootingCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
+        g.addColorStop(0, `rgba(${p.color}, ${a.toFixed(2)})`);
+        g.addColorStop(1, `rgba(${p.color}, 0)`);
+        shootingCtx.fillStyle = g;
+        shootingCtx.beginPath();
+        shootingCtx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
+        shootingCtx.fill();
+      }
     }
 
-    for (let i = shootingStars.length - 1; i >= 0; i--) {
-      const s = shootingStars[i];
-      s.life += dt;
-      if (s.life >= s.maxLife) {
-        shootingStars.splice(i, 1);
-        continue;
-      }
-
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-
-      const progress = s.life / s.maxLife;
-      const fade = Math.sin(progress * Math.PI);
-      const mag = Math.hypot(s.vx, s.vy) || 1;
-      const tailX = s.x - (s.vx / mag) * s.length;
-      const tailY = s.y - (s.vy / mag) * s.length;
-
-      if (!Number.isFinite(s.x) || !Number.isFinite(s.y) || !Number.isFinite(tailX) || !Number.isFinite(tailY)) {
-        shootingStars.splice(i, 1);
-        continue;
-      }
-
-      const grad = shootingCtx.createLinearGradient(s.x, s.y, tailX, tailY);
-      grad.addColorStop(0, `rgba(255, 250, 232, ${(0.82 * fade).toFixed(3)})`);
-      grad.addColorStop(0.3, `rgba(253, 214, 138, ${(0.38 * fade).toFixed(3)})`);
-      grad.addColorStop(1, 'rgba(253, 214, 138, 0)');
-
-      shootingCtx.strokeStyle = grad;
-      shootingCtx.lineWidth = s.width;
-      shootingCtx.lineCap = 'round';
-      shootingCtx.beginPath();
-      shootingCtx.moveTo(s.x, s.y);
-      shootingCtx.lineTo(tailX, tailY);
-      shootingCtx.stroke();
-
-      const headGrad = shootingCtx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 5.5);
-      headGrad.addColorStop(0, `rgba(255, 253, 245, ${(0.75 * fade).toFixed(3)})`);
-      headGrad.addColorStop(1, 'rgba(255, 253, 245, 0)');
-      shootingCtx.fillStyle = headGrad;
-      shootingCtx.beginPath();
-      shootingCtx.arc(s.x, s.y, 5.5, 0, Math.PI * 2);
-      shootingCtx.fill();
-    }
-
-    shootRafId = window.requestAnimationFrame(renderShootingStars);
+    shootRafId = window.requestAnimationFrame(renderThemeParticles);
   }
 
   // =========================================================================
-  // 5. Leaf-Element Cursor Aura, Dust Trail & Parallax (Zero :root Thrash)
+  // 6. Leaf-Element Cursor Aura, Dust Trail & Parallax
   // =========================================================================
   const cursorAura = document.getElementById('cursor-aura');
   const ambientEdgeWash = document.querySelector('.ambient-edge-wash');
@@ -583,22 +1007,18 @@
   let dustParticles = [];
   let interactiveRafId = null;
 
-  const pointer = {
-    x: window.innerWidth * 0.5,
-    y: window.innerHeight * 0.5,
-    visible: false,
-  };
-
+  const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5, visible: false };
   const smoothAura = { x: pointer.x, y: pointer.y };
   const smoothRing = { x: pointer.x, y: pointer.y };
   const smoothDot = { x: pointer.x, y: pointer.y };
   const smoothParallax = { x: 0, y: 0 };
 
+  const initialThemeCfg = THEMES[currentTheme] || THEMES.winter;
   const colorState = {
-    auraR: 245, auraG: 185, auraB: 95, auraA: 0.14,
-    targetAuraR: 245, targetAuraG: 185, targetAuraB: 95, targetAuraA: 0.14,
-    edgeR: 129, edgeG: 140, edgeB: 248, edgeA: 0.06,
-    targetEdgeR: 129, targetEdgeG: 140, targetEdgeB: 248, targetEdgeA: 0.06,
+    auraR: initialThemeCfg.aura[0], auraG: initialThemeCfg.aura[1], auraB: initialThemeCfg.aura[2], auraA: initialThemeCfg.aura[3],
+    targetAuraR: initialThemeCfg.aura[0], targetAuraG: initialThemeCfg.aura[1], targetAuraB: initialThemeCfg.aura[2], targetAuraA: initialThemeCfg.aura[3],
+    edgeR: initialThemeCfg.edge[0], edgeG: initialThemeCfg.edge[1], edgeB: initialThemeCfg.edge[2], edgeA: initialThemeCfg.edge[3],
+    targetEdgeR: initialThemeCfg.edge[0], targetEdgeG: initialThemeCfg.edge[1], targetEdgeB: initialThemeCfg.edge[2], targetEdgeA: initialThemeCfg.edge[3],
   };
 
   function parseRgba(str, fallback) {
@@ -614,8 +1034,9 @@
   }
 
   function setAmbientTargets(auraStr, edgeStr) {
-    const a = parseRgba(auraStr, { r: 245, g: 185, b: 95, a: 0.14 });
-    const e = parseRgba(edgeStr, { r: 129, g: 140, b: 248, a: 0.06 });
+    const cfg = THEMES[currentTheme] || THEMES.winter;
+    const a = parseRgba(auraStr, { r: cfg.aura[0], g: cfg.aura[1], b: cfg.aura[2], a: cfg.aura[3] });
+    const e = parseRgba(edgeStr, { r: cfg.edge[0], g: cfg.edge[1], b: cfg.edge[2], a: cfg.edge[3] });
     colorState.targetAuraR = a.r;
     colorState.targetAuraG = a.g;
     colorState.targetAuraB = a.b;
@@ -628,16 +1049,52 @@
   }
 
   function resetAmbientTargets() {
-    colorState.targetAuraR = 245;
-    colorState.targetAuraG = 185;
-    colorState.targetAuraB = 95;
-    colorState.targetAuraA = 0.14;
-    colorState.targetEdgeR = 129;
-    colorState.targetEdgeG = 140;
-    colorState.targetEdgeB = 248;
-    colorState.targetEdgeA = 0.06;
+    const cfg = THEMES[currentTheme] || THEMES.winter;
+    colorState.targetAuraR = cfg.aura[0];
+    colorState.targetAuraG = cfg.aura[1];
+    colorState.targetAuraB = cfg.aura[2];
+    colorState.targetAuraA = cfg.aura[3];
+    colorState.targetEdgeR = cfg.edge[0];
+    colorState.targetEdgeG = cfg.edge[1];
+    colorState.targetEdgeB = cfg.edge[2];
+    colorState.targetEdgeA = cfg.edge[3];
     wakeInteractiveLoop();
   }
+
+  function applyTheme(themeId, options = {}) {
+    const { persist = true, notify = true, chime = true } = options;
+    const nextId = THEMES[themeId] ? themeId : 'winter';
+    currentTheme = nextId;
+    const cfg = THEMES[nextId];
+
+    document.documentElement.dataset.theme = nextId;
+    if (themeColorMeta) themeColorMeta.setAttribute('content', cfg.themeColor);
+    if (activeThemeLabel) activeThemeLabel.textContent = cfg.name;
+
+    themeOptionBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === nextId));
+    });
+
+    if (persist) safeStorageSet(STORAGE_THEME_KEY, nextId);
+    resetAmbientTargets();
+    syncBackdropVideoForTheme();
+    seedThemeParticles();
+    if (!bgVideoActive && galaxyFallbackCtx) {
+      renderThemeBackdrop(performance.now());
+    }
+    if (chime) playCosmicTone(cfg.note, 0.02, 0.18);
+    if (notify) showToast(`${cfg.name} theme active`, 1600);
+  }
+
+  themeOptionBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.themeChoice;
+      if (chosen && THEMES[chosen]) {
+        applyTheme(chosen, { persist: true, notify: true, chime: true });
+        closeThemePopover();
+      }
+    });
+  });
 
   function resizeSparkleCanvas() {
     if (!sparkleCanvas || !sparkleCtx) return;
@@ -691,9 +1148,7 @@
         if (magicRing) magicRing.style.opacity = '1';
         if (magicDot) magicDot.style.opacity = '1';
       }
-
-      const dist = Math.hypot(pointer.x - lastDustX, pointer.y - lastDustY);
-      if (dist > 26) {
+      if (Math.hypot(pointer.x - lastDustX, pointer.y - lastDustY) > 26) {
         spawnDustMote(pointer.x, pointer.y, 1, false);
         lastDustX = pointer.x;
         lastDustY = pointer.y;
@@ -715,9 +1170,7 @@
     'pointerdown',
     (e) => {
       if (magicRing) magicRing.classList.add('is-clicking');
-      if (e.pointerType !== 'touch') {
-        spawnDustMote(e.clientX, e.clientY, 5, true);
-      }
+      if (e.pointerType !== 'touch') spawnDustMote(e.clientX, e.clientY, 5, true);
     },
     { passive: true }
   );
@@ -731,7 +1184,7 @@
   );
 
   // =========================================================================
-  // 6. Smooth 3D Pop-Up Card State & Damped Hover Physics
+  // 7. Smooth 3D Pop-Up Card Hover Physics
   // =========================================================================
   const portalCards = Array.from(document.querySelectorAll('.portal-card'));
   const cardStates = new Map();
@@ -758,13 +1211,9 @@
       state.targetScale = prefersReducedMotion ? 1 : 1.022;
       if (magicRing) magicRing.classList.add('is-hovering');
       if (magicDot) magicDot.classList.add('is-hovering');
-
       setAmbientTargets(card.dataset.aura, card.dataset.edge);
-
       const note = parseFloat(card.dataset.note);
-      if (Number.isFinite(note)) {
-        playCosmicTone(note, 0.015, 0.17);
-      }
+      if (Number.isFinite(note)) playCosmicTone(note, 0.015, 0.17);
       wakeInteractiveLoop();
     });
 
@@ -772,13 +1221,10 @@
       if (e.pointerType === 'touch') return;
       const rect = card.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-
       const relX = (e.clientX - rect.left) / rect.width;
       const relY = (e.clientY - rect.top) / rect.height;
-
       card.style.setProperty('--mouse-x', `${(relX * 100).toFixed(1)}%`);
       card.style.setProperty('--mouse-y', `${(relY * 100).toFixed(1)}%`);
-
       if (!prefersReducedMotion) {
         state.targetTiltY = (relX - 0.5) * 7.5;
         state.targetTiltX = (0.5 - relY) * 7.5;
@@ -815,20 +1261,14 @@
     });
 
     card.addEventListener('click', () => {
-      const name = card.dataset.name || 'portal';
+      const name = card.dataset.name || 'app';
       const note = parseFloat(card.dataset.note) || 659.25;
       playCosmicTone(note * 1.25, 0.022, 0.2);
       showToast(`Opening ${name}...`, 1800);
     });
   });
 
-  const lastLeafVars = {
-    auraRgb: '',
-    auraAlpha: '',
-    edgeRgb: '',
-    edgeAlpha: '',
-    parallaxTransform: '',
-  };
+  const lastLeafVars = { auraRgb: '', auraAlpha: '', edgeRgb: '', edgeAlpha: '', parallaxTransform: '' };
 
   function wakeInteractiveLoop() {
     if (document.hidden || interactiveRafId !== null) return;
@@ -841,7 +1281,6 @@
 
     let keepRunning = false;
 
-    // 1. Lerp ambient aura & edge colors (written only to leaf elements, never :root)
     const colorLerp = 0.08;
     colorState.auraR += (colorState.targetAuraR - colorState.auraR) * colorLerp;
     colorState.auraG += (colorState.targetAuraG - colorState.auraG) * colorLerp;
@@ -886,7 +1325,6 @@
       lastLeafVars.edgeAlpha = nextEdgeAlpha;
     }
 
-    // 2. Smoothly follow mouse with blurred aura, blurred circle & core
     if (pointer.visible && !isCoarseTouch) {
       const dxAura = pointer.x - smoothAura.x;
       const dyAura = pointer.y - smoothAura.y;
@@ -899,106 +1337,85 @@
       smoothAura.y += dyAura * 0.09;
       smoothRing.x += dxRing * 0.16;
       smoothRing.y += dyRing * 0.16;
-      smoothDot.x += dxDot * 0.36;
-      smoothDot.y += dyDot * 0.36;
+      smoothDot.x += dxDot * 0.3;
+      smoothDot.y += dyDot * 0.3;
+
+      if (Math.abs(dxAura) + Math.abs(dyAura) + Math.abs(dxRing) + Math.abs(dyRing) > 0.25) {
+        keepRunning = true;
+      }
 
       if (cursorAura) {
-        cursorAura.style.transform = `translate3d(${smoothAura.x.toFixed(1)}px, ${smoothAura.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
+        cursorAura.style.transform = `translate3d(${(smoothAura.x - 260).toFixed(1)}px, ${(smoothAura.y - 260).toFixed(1)}px, 0)`;
       }
       if (magicRing) {
-        magicRing.style.transform = `translate3d(${smoothRing.x.toFixed(1)}px, ${smoothRing.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
+        const halfR = (magicRing.offsetWidth || 44) * 0.5;
+        magicRing.style.transform = `translate3d(${(smoothRing.x - halfR).toFixed(1)}px, ${(smoothRing.y - halfR).toFixed(1)}px, 0)`;
       }
       if (magicDot) {
-        magicDot.style.transform = `translate3d(${smoothDot.x.toFixed(1)}px, ${smoothDot.y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0)`;
+        const halfD = (magicDot.offsetWidth || 10) * 0.5;
+        magicDot.style.transform = `translate3d(${(smoothDot.x - halfD).toFixed(1)}px, ${(smoothDot.y - halfD).toFixed(1)}px, 0)`;
       }
 
-      if (Math.abs(dxAura) + Math.abs(dyAura) + Math.abs(dxRing) + Math.abs(dyRing) > 0.35) {
-        keepRunning = true;
-      }
-    }
-
-    // 3. Subtle mouse-driven parallax written directly to .bg-media-filtered transform
-    if (!prefersReducedMotion && !isCoarseTouch && bgMediaFiltered && window.innerWidth > 0 && window.innerHeight > 0) {
-      const targetPx = pointer.visible ? (pointer.x / window.innerWidth - 0.5) * -16 : 0;
-      const targetPy = pointer.visible ? (pointer.y / window.innerHeight - 0.5) * -12 : 0;
-      const dPx = targetPx - smoothParallax.x;
-      const dPy = targetPy - smoothParallax.y;
-      smoothParallax.x += dPx * 0.06;
-      smoothParallax.y += dPy * 0.06;
-
-      const nextTransform = `translate3d(${smoothParallax.x.toFixed(2)}px, ${smoothParallax.y.toFixed(2)}px, 0) scale(1.03)`;
-      if (nextTransform !== lastLeafVars.parallaxTransform) {
-        bgMediaFiltered.style.transform = nextTransform;
-        lastLeafVars.parallaxTransform = nextTransform;
-      }
-      if (Math.abs(dPx) + Math.abs(dPy) > 0.06) {
-        keepRunning = true;
+      if (!prefersReducedMotion && bgMediaFiltered) {
+        const targetPx = ((pointer.x / Math.max(1, window.innerWidth)) - 0.5) * -14;
+        const targetPy = ((pointer.y / Math.max(1, window.innerHeight)) - 0.5) * -10;
+        smoothParallax.x += (targetPx - smoothParallax.x) * 0.07;
+        smoothParallax.y += (targetPy - smoothParallax.y) * 0.07;
+        if (Math.abs(targetPx - smoothParallax.x) + Math.abs(targetPy - smoothParallax.y) > 0.08) {
+          keepRunning = true;
+        }
+        const nextTransform = `translate3d(${smoothParallax.x.toFixed(2)}px, ${smoothParallax.y.toFixed(2)}px, 0) scale(1.03)`;
+        if (nextTransform !== lastLeafVars.parallaxTransform) {
+          bgMediaFiltered.style.transform = nextTransform;
+          lastLeafVars.parallaxTransform = nextTransform;
+        }
       }
     }
 
-    // 4. Damped 3D card tilt & lift physics
-    if (!isCoarseTouch && !prefersReducedMotion) {
+    if (!isCoarseTouch) {
       cardStates.forEach((st) => {
-        const lerp = st.hovered ? 0.16 : 0.12;
-        st.tiltX += (st.targetTiltX - st.tiltX) * lerp;
-        st.tiltY += (st.targetTiltY - st.tiltY) * lerp;
-        st.liftY += (st.targetLiftY - st.liftY) * lerp;
-        st.scale += (st.targetScale - st.scale) * lerp;
+        st.tiltX += (st.targetTiltX - st.tiltX) * 0.14;
+        st.tiltY += (st.targetTiltY - st.tiltY) * 0.14;
+        st.liftY += (st.targetLiftY - st.liftY) * 0.14;
+        st.scale += (st.targetScale - st.scale) * 0.14;
 
-        const active =
+        const moving =
           Math.abs(st.targetTiltX - st.tiltX) > 0.02 ||
           Math.abs(st.targetTiltY - st.tiltY) > 0.02 ||
-          Math.abs(st.targetLiftY - st.liftY) > 0.04 ||
-          Math.abs(st.targetScale - st.scale) > 0.0004;
+          Math.abs(st.targetLiftY - st.liftY) > 0.03 ||
+          Math.abs(st.targetScale - st.scale) > 0.0005;
 
-        if (
-          active ||
-          Math.abs(st.tiltX) > 0.01 ||
-          Math.abs(st.tiltY) > 0.01 ||
-          Math.abs(st.liftY) > 0.01 ||
-          Math.abs(st.scale - 1) > 0.0004
-        ) {
+        if (moving || st.hovered) {
+          keepRunning = true;
           st.el.style.setProperty('--tilt-x', `${st.tiltX.toFixed(2)}deg`);
           st.el.style.setProperty('--tilt-y', `${st.tiltY.toFixed(2)}deg`);
           st.el.style.setProperty('--lift-y', `${st.liftY.toFixed(2)}px`);
           st.el.style.setProperty('--card-scale', st.scale.toFixed(4));
         }
-        if (active) keepRunning = true;
       });
     }
 
-    // 5. Whisper cursor dust trail
-    if (sparkleCtx && !isCoarseTouch && dustParticles.length > 0) {
-      if (sparkleW <= 1 || sparkleH <= 1) resizeSparkleCanvas();
+    if (sparkleCtx && !isCoarseTouch) {
       sparkleCtx.clearRect(0, 0, sparkleW, sparkleH);
-
-      for (let i = dustParticles.length - 1; i >= 0; i--) {
-        const p = dustParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= 0.98;
-        p.vy *= 0.98;
-        p.alpha -= p.decay;
-
-        if (p.alpha <= 0.005 || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
-          dustParticles.splice(i, 1);
-          continue;
-        }
-
-        const g = sparkleCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2.2);
-        g.addColorStop(0, `rgba(255, 252, 240, ${(p.alpha * 0.9).toFixed(3)})`);
-        g.addColorStop(0.5, `rgba(${p.r}, ${p.g}, ${p.b}, ${(p.alpha * 0.55).toFixed(3)})`);
-        g.addColorStop(1, `rgba(${p.r}, ${p.g}, ${p.b}, 0)`);
-        sparkleCtx.fillStyle = g;
-        sparkleCtx.beginPath();
-        sparkleCtx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
-        sparkleCtx.fill();
-      }
-
       if (dustParticles.length > 0) {
         keepRunning = true;
-      } else {
-        sparkleCtx.clearRect(0, 0, sparkleW, sparkleH);
+        for (let i = dustParticles.length - 1; i >= 0; i--) {
+          const p = dustParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0.01) {
+            dustParticles.splice(i, 1);
+            continue;
+          }
+          const grad = sparkleCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2.2);
+          grad.addColorStop(0, `rgba(${p.r}, ${p.g}, ${p.b}, ${p.alpha.toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${p.r}, ${p.g}, ${p.b}, 0)`);
+          sparkleCtx.fillStyle = grad;
+          sparkleCtx.beginPath();
+          sparkleCtx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
+          sparkleCtx.fill();
+        }
       }
     }
 
@@ -1008,7 +1425,7 @@
   }
 
   // =========================================================================
-  // 7. Instant Category Filtering & Quick Search (Zero-Lag Keyboard UX)
+  // 8. Category Filter & Instant Search
   // =========================================================================
   const filterButtons = Array.from(document.querySelectorAll('.filter-pill'));
   const searchInput = document.getElementById('portal-search');
@@ -1026,29 +1443,23 @@
     let visibleCount = 0;
 
     portalCards.forEach((card) => {
-      const cats = (card.dataset.categories || '').split(' ');
+      const cats = (card.dataset.categories || '').toLowerCase().split(/\s+/).filter(Boolean);
       const matchesCat = activeCategory === 'all' || cats.includes(activeCategory);
-      const haystack = `${card.dataset.name || ''} ${card.dataset.keywords || ''}`.toLowerCase();
-      const matchesSearch = !q || haystack.includes(q);
-      const visible = matchesCat && matchesSearch;
-      card.classList.toggle('is-hidden', !visible);
-      if (visible) visibleCount++;
+      const hay = `${card.dataset.name || ''} ${card.dataset.keywords || ''}`.toLowerCase();
+      const matchesQuery = !q || hay.includes(q);
+      const show = matchesCat && matchesQuery;
+      card.classList.toggle('is-hidden', !show);
+      if (show) visibleCount++;
     });
 
-    if (emptyState) {
-      emptyState.classList.toggle('is-hidden', visibleCount > 0);
-    }
-    if (searchClear) {
-      searchClear.classList.toggle('is-hidden', q.length === 0);
-    }
-    if (searchShortcutHint) {
-      searchShortcutHint.classList.toggle('is-hidden', q.length > 0);
-    }
+    if (emptyState) emptyState.classList.toggle('is-hidden', visibleCount > 0);
+    if (searchClear) searchClear.classList.toggle('is-hidden', q.length === 0);
+    if (searchShortcutHint) searchShortcutHint.classList.toggle('is-hidden', q.length > 0);
     if (filterStatusLive) {
       filterStatusLive.textContent =
         visibleCount === portalCards.length
-          ? `Showing all ${visibleCount} destinations`
-          : `Showing ${visibleCount} of ${portalCards.length} destinations`;
+          ? `Showing all ${visibleCount} apps`
+          : `Showing ${visibleCount} of ${portalCards.length} apps`;
     }
   }
 
@@ -1116,7 +1527,7 @@
   }
 
   // =========================================================================
-  // 8. Instant Keyboard Shortcuts (1–9, 0, -, =, G, M, A, T, Z, and /)
+  // 9. Keyboard Shortcuts (1–9, 0, -, =, /, T)
   // =========================================================================
   const SHORTCUT_MAP = {
     '1': 'portal-1',
@@ -1131,16 +1542,11 @@
     '0': 'portal-10',
     '-': 'portal-11',
     '=': 'portal-12',
-    g: 'portal-13',
-    m: 'portal-14',
-    a: 'portal-15',
-    t: 'portal-16',
-    z: 'portal-17',
   };
 
   function launchPortalCard(card) {
     if (!card || !isSafeHttpsUrl(card.href)) return;
-    const name = card.dataset.name || 'portal';
+    const name = card.dataset.name || 'app';
     const note = parseFloat(card.dataset.note) || 659.25;
     const st = cardStates.get(card);
 
@@ -1182,6 +1588,12 @@
     }
 
     const key = e.key.toLowerCase();
+    if (key === 't') {
+      e.preventDefault();
+      toggleThemePopover();
+      return;
+    }
+
     const id = Object.prototype.hasOwnProperty.call(SHORTCUT_MAP, key) ? SHORTCUT_MAP[key] : null;
     if (id) {
       e.preventDefault();
@@ -1190,7 +1602,7 @@
   });
 
   // =========================================================================
-  // 9. Lifecycle, Visibility & Reduced-Motion Sync
+  // 10. Lifecycle, Visibility & Reduced-Motion Sync
   // =========================================================================
   let visualsStarted = false;
 
@@ -1201,11 +1613,10 @@
     resizeShootingCanvas();
     if (!isCoarseTouch) resizeSparkleCanvas();
 
-    if (!bgVideoActive) {
-      galaxyRafId = window.requestAnimationFrame(renderGalaxyFallback);
-    }
+    applyTheme(currentTheme, { persist: false, notify: false, chime: false });
+
     if (!prefersReducedMotion && !document.hidden) {
-      shootRafId = window.requestAnimationFrame(renderShootingStars);
+      shootRafId = window.requestAnimationFrame(renderThemeParticles);
     }
     wakeInteractiveLoop();
   }
@@ -1225,15 +1636,13 @@
       if (toastRemaining > 0 && statusToast && statusToast.classList.contains('is-open')) {
         scheduleToastHide(toastRemaining);
       }
-      if (bgVideo && bgVideoActive && !prefersReducedMotion) {
-        bgVideo.play().catch(() => {});
-      }
+      if (bgVideo && bgVideoActive && !prefersReducedMotion) bgVideo.play().catch(() => {});
       lastShootTimestamp = 0;
       if (!bgVideoActive && !galaxyRafId) {
-        galaxyRafId = window.requestAnimationFrame(renderGalaxyFallback);
+        galaxyRafId = window.requestAnimationFrame(renderThemeBackdrop);
       }
       if (!prefersReducedMotion && !shootRafId) {
-        shootRafId = window.requestAnimationFrame(renderShootingStars);
+        shootRafId = window.requestAnimationFrame(renderThemeParticles);
       }
       wakeInteractiveLoop();
     }
@@ -1252,7 +1661,7 @@
         }
       } else if (!document.hidden) {
         if (bgVideo && bgVideoActive) bgVideo.play().catch(() => {});
-        if (!shootRafId) shootRafId = window.requestAnimationFrame(renderShootingStars);
+        if (!shootRafId) shootRafId = window.requestAnimationFrame(renderThemeParticles);
         wakeInteractiveLoop();
       }
     });
@@ -1267,6 +1676,7 @@
         updateStableVh(true);
         if (!bgVideoActive) resizeGalaxyFallback();
         resizeShootingCanvas();
+        seedThemeParticles();
         if (!isCoarseTouch) resizeSparkleCanvas();
       }, 220);
     },
@@ -1278,9 +1688,7 @@
     () => {
       const curWidth = window.innerWidth || document.documentElement.clientWidth || 0;
       const widthChanged = curWidth !== lastResizeWidth;
-      if (!widthChanged && isTextInputElement(document.activeElement)) {
-        return;
-      }
+      if (!widthChanged && isTextInputElement(document.activeElement)) return;
       if (widthChanged) {
         lastResizeWidth = curWidth;
         updateStableVh(false);
@@ -1289,6 +1697,7 @@
       }
       if (!bgVideoActive) resizeGalaxyFallback();
       resizeShootingCanvas();
+      seedThemeParticles();
       if (!isCoarseTouch) resizeSparkleCanvas();
     },
     { passive: true }
