@@ -207,12 +207,15 @@
       </div>
     </div>
 
-    <!-- Centerpiece: Theme Quote with Bespoke Theme Animation Behind It -->
+    <!-- Centerpiece: Theme Quote with Cinematic Behind-Quote Theme Animation -->
     <main class="canvas-main">
       <section class="quote-stage" aria-label="Theme quote">
         <canvas id="quote-anim-canvas" class="quote-anim-canvas" aria-hidden="true"></canvas>
         <div class="quote-content">
-          <p id="theme-kicker" class="quote-kicker">Winter</p>
+          <div class="quote-meta-row">
+            <p id="theme-kicker" class="quote-kicker">Winter · Season</p>
+            <button id="next-quote-btn" type="button" class="quote-cycle-btn" aria-label="Show another quote for this theme" title="Next quote (Q)">Next quote ↻</button>
+          </div>
           <h1 id="theme-quote" class="quote-text">
             &ldquo;In the midst of winter, I found there was, within me, an invincible summer.&rdquo;
           </h1>
@@ -501,7 +504,7 @@
         </div>
 
         <footer class="site-footer">
-          <span>Keys 1–9, 0, -, =, [ to launch · / to filter · T for themes</span>
+          <span class="footer-shortcuts">1–9, 0, -, =, [ launch · / filter · T theme · Q quote</span>
           <span id="backdrop-status">Live Video</span>
         </footer>
       </section>
