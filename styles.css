@@ -998,7 +998,7 @@ input[type='range'].blur-slider::-moz-range-thumb {
   color: var(--text-primary);
 }
 
-/* Bare 13-App Grid — Always fits in a single viewport without scrolling */
+/* Bare 14-App Grid — Always fits in a single viewport without scrolling */
 .quiet-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

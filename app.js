@@ -2399,7 +2399,7 @@
     '1': 'portal-1', '2': 'portal-2', '3': 'portal-3', '4': 'portal-4',
     '5': 'portal-5', '6': 'portal-6', '7': 'portal-7', '8': 'portal-8',
     '9': 'portal-9', '0': 'portal-10', '-': 'portal-11', '=': 'portal-12',
-    '[': 'portal-13',
+    '[': 'portal-13', ']': 'portal-14',
   };
 
   function launchPortal(el) {
