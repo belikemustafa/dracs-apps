@@ -24,7 +24,7 @@ A quiet, full-bleed film-title-sequence launcher for **14 web apps** with a cont
 | `0` | **Maps Game** | Geography · Pinpoint |
 | `-` | **GuessASAP** | Trivia · 50s · 10 Clues |
 | `=` | **Zomborie** | Arcade · 3D Squad Shooter |
-| `[` | **All Are Involved** | Party · 7 Multiplayer Games |
+| `[` | **All Are Involved** | Party · 4 Multiplayer Games |
 | `]` | **First Thought** | Party · 10-Round Word Association |
 
 ## Shortcuts
