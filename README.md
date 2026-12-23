@@ -1,46 +1,33 @@
-# Dracs Apps — Pocket Arcade & Discovery Hub
+# Dracs Apps
 
-A sleek, atmospheric launcher bringing together **13 web games, trivia challenges, and media discovery apps** under the **Dracs Apps** brand—with a custom geometric dragon-crest logo and **9 switchable atmospheric themes** (defaulting to **Winter**).
+A quiet, full-bleed film-title-sequence launcher for **13 web apps** with a continuously playing `100lvh`-pinned background video, **11 curated themes** (defaulting to **Winter**), theme-matched quotes, and a subtle bespoke animation playing behind each quote.
 
-## 9 Switchable Themes
+## 11 Switchable Themes
 
-- **Seasons & Cosmos:** **Winter** *(default — frost & snowfall)*, **Spring** *(sakura petals)*, **Summer** *(golden coast & fireflies)*, **Autumn** *(falling maple leaves)*, **Supernova** *(cosmic galaxy & shooting stars)*
-- **Anime Worlds:** **Berserk** *(Crimson Eclipse & embers)*, **One Piece** *(Grand Line Gold)*, **Naruto** *(Konoha Chakra)*, **Chainsaw Man** *(Tokyo Noir & Hazard)*
-
----
+- **Seasons:** **Winter** *(default)*, **Spring**, **Summer**, **Autumn**
+- **Cosmos & Cinema:** **Supernova**, **Interstellar**
+- **Anime:** **Berserk**, **One Piece**, **Naruto**, **Chainsaw Man**, **Jujutsu Kaisen**
 
 ## 13 Apps
 
-| Key | App | Categories | Description |
-| :-: | :--- | :--- | :--- |
-| `1` | **Guess That Cinepalette** `Combined` | Featured, Media, Trivia | Movies, TV & anime guessing combined with color palettes & 3 stills |
-| `2` | **Who's That Mon** | Trivia | Deduce creatures by stats, types, region & silhouette clues |
-| `3` | **Would Watch That** `Featured` | Featured, Media | Curated movies & series — hidden gems, smart filters & watchlist |
-| `4` | **Would Play That** | Media | Curated video games — filter by vibe, difficulty, live deals & backlog |
-| `5` | **Would Read That** | Media | Discover curated books, literary prizes & timeless reads for your list |
-| `6` | **Your Choice or Mine?** | Games | Pick between tough matchups, weigh dilemmas & trust your instincts |
-| `7` | **Cricket Game** | Trivia | 60 FPS T20 arcade batting & cricket action |
-| `8` | **Football Card** | Trivia | Spot football stars from player cards, ratings, clubs & career stats |
-| `9` | **Find the Pretender** | Games | Spot the pretender, complete tasks & test social deduction skills |
-| `0` | **Maps Game** | Games | Explore the globe, pinpoint iconic locations & test geography skills |
-| `-` | **GuessASAP** | Trivia | 50s, 10 progressive clues — guess 300+ global & Indian icons fast |
-| `=` | **Zomborie** `Featured` | Featured, Games | 3D squad bridge shooter — battle zombie hordes, 5 bosses & endless waves |
-| `[` | **All Are Involved** `New` | Featured, Games | 7 animated 24fps party games — Impostor, Tilt It, Who am I?, 1 in 100 & more |
+| Key | App | Category |
+| :-: | :--- | :--- |
+| `1` | **Guess That Cinepalette** | Cinema · Palettes & 3 Stills |
+| `2` | **Who's That Mon** | Trivia · Gen 1–9 Deduction |
+| `3` | **Would Watch That** | Archive · Film & Series |
+| `4` | **Would Play That** | Archive · Video Games |
+| `5` | **Would Read That** | Archive · Literature |
+| `6` | **Your Choice or Mine?** | Dilemma · Matchups |
+| `7` | **Cricket Game** | Sports · T20 Stadium |
+| `8` | **Football Card** | Sports · Collectible Cards |
+| `9` | **Find the Pretender** | Social · Space Deduction |
+| `0` | **Maps Game** | Geography · Pinpoint |
+| `-` | **GuessASAP** | Trivia · 50s · 10 Clues |
+| `=` | **Zomborie** | Arcade · 3D Squad Shooter |
+| `[` | **All Are Involved** | Party · 7 Multiplayer Games |
 
----
+## Shortcuts
 
-## Keyboard Shortcuts
-
-- `1`–`9`, `0`, `-`, `=`, `[` — Launch any app directly
-- `/` — Focus instant search
-- `T` — Open or close the 9-theme switcher
-
-## Run Locally
-
-No build step required:
-
-```bash
-python3 -m http.server 8080
-```
-
-Then visit `http://localhost:8080`.
+- `1`–`9`, `0`, `-`, `=`, `[` — Launch any app
+- `/` — Filter apps
+- `T` — Switch theme

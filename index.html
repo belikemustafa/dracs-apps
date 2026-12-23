@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
-  <meta name="theme-color" content="#050c18" />
+  <meta name="theme-color" content="#08111b" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Dracs Apps — Atmospheric pocket arcade &amp; media discovery hub with 13 web apps and 9 switchable themes." />
-  <title>Dracs Apps — Pocket Arcade &amp; Discovery Hub</title>
+  <meta name="description" content="Dracs Apps — Quiet full-bleed launcher for 13 web apps across 11 atmospheric, film, and anime themes." />
+  <title>Dracs Apps</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
-  <!-- Modern Google Fonts: Plus Jakarta Sans & Outfit -->
+  <!-- Editorial Typography: Instrument Serif, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
     referrerpolicy="no-referrer"
   />
@@ -24,872 +24,493 @@
 <body>
   <a href="#portal-grid" class="skip-link">Skip to apps</a>
 
-  <!-- Full-Viewport Atmospheric Backdrop (Theme Canvas + Supernova/Custom Video) -->
+  <!-- Pinned Full-Bleed Live Video & Atmospheric Backdrop (Locked to 100lvh — Zero Phone Scroll Shift) -->
   <div class="bg-media-layer" aria-hidden="true">
     <div id="bg-media-filtered" class="bg-media-filtered">
       <canvas id="galaxy-fallback-canvas" aria-hidden="true"></canvas>
       <video
         id="bg-video"
+        autoplay
         muted
         loop
         playsinline
         disablepictureinpicture
-        preload="none"
+        preload="auto"
         poster="galaxy-poster.jpg"
-      ></video>
+      >
+        <source src="galaxy-bg.mp4" type="video/mp4" />
+      </video>
     </div>
+    <div class="theme-tint-wash" aria-hidden="true"></div>
   </div>
 
-  <!-- Theme Vignette & Reactive Ambient Edge Wash -->
-  <div class="cosmic-vignette" aria-hidden="true"></div>
-  <div class="ambient-edge-wash" aria-hidden="true"></div>
+  <!-- Quiet Cinema Vignette, Subtle Film Grain & Live Atmospheric Particles -->
+  <div class="canvas-vignette" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <canvas id="ambient-particles-canvas" aria-hidden="true"></canvas>
 
-  <!-- Foreground Atmospheric Particles (Snow, Petals, Leaves, Stars, Embers, Sparks) -->
-  <canvas id="shooting-stars-canvas" aria-hidden="true"></canvas>
-
-  <!-- Soft Blurred Ambient Cursor Aura, Dust Trail & Magic Cursor -->
-  <div id="cursor-aura" aria-hidden="true"></div>
-  <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
-  <div id="magic-cursor-ring" aria-hidden="true"></div>
-  <div id="magic-cursor-dot" aria-hidden="true"></div>
-
-  <!-- Drag & Drop Video Overlay -->
+  <!-- Drag & Drop Custom Video Overlay -->
   <div id="video-drop-overlay" class="video-drop-overlay" aria-hidden="true">
     <div class="video-drop-card">
-      <div class="video-drop-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="5" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7" />
-          <path d="M16 9.5L21 6.8V17.2L16 14.5V9.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-        </svg>
-      </div>
-      <p class="video-drop-title">Drop Your Background Video</p>
-      <p class="video-drop-sub">Release an .mp4, .webm, or .ogg file to play it softly blurred behind Dracs Apps</p>
+      <p class="video-drop-title">Drop Background Video</p>
+      <p class="video-drop-sub">Release an .mp4, .webm, or .ogg file to play behind Dracs Apps</p>
     </div>
   </div>
 
-  <!-- Main Centered Hub Content -->
-  <main class="hub-main">
-    <!-- Top Utility Strip: Status Badge & Theme Switcher Trigger -->
-    <div class="top-utility-bar animate-hero">
-      <div class="cosmic-badge">
-        <span class="cosmic-badge-dot" aria-hidden="true"></span>
-        <span id="backdrop-mode-label" class="truncate">Winter Edition · 13 Apps</span>
-      </div>
-
-      <button
-        id="theme-trigger-btn"
-        type="button"
-        popovertarget="theme-popover"
-        class="theme-trigger-btn"
-        aria-label="Change visual theme"
-      >
-        <span class="theme-trigger-swatch" aria-hidden="true"></span>
-        <span class="theme-trigger-prefix">Theme:</span>
-        <span id="active-theme-label" class="theme-trigger-name">Winter</span>
-        <svg class="theme-trigger-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-    </div>
-
-    <!-- Compact Hero Header with Dracs Apps Logo -->
-    <header class="hub-header animate-hero">
-      <div class="brand-row">
-        <div class="brand-emblem" aria-hidden="true">
+  <!-- Quiet Full-Bleed Canvas Layout -->
+  <div class="page-frame">
+    <!-- Minimal Editorial Header -->
+    <header class="site-header">
+      <a href="#top" id="top" class="brand-lockup" aria-label="Dracs Apps">
+        <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 4.5L30.5 10.2L34.5 20.5L27.8 32.2L20 36L12.2 32.2L5.5 20.5L9.5 10.2L20 4.5Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M20 4.5L30.5 10.2L34.5 20.5L27.8 32.2L20 36L12.2 32.2L5.5 20.5L9.5 10.2L20 4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
             <path d="M11.8 12.6L17.2 16.4L20 11L22.8 16.4L28.2 12.6L25.6 21.4L20 29.6L14.4 21.4L11.8 12.6Z" fill="currentColor" />
-            <path d="M16.8 20.2L20 23.8L23.2 20.2L20 18L16.8 20.2Z" fill="var(--surface-950)" />
-            <circle cx="20" cy="20.6" r="1.65" fill="var(--brand-eye)" />
+            <path d="M16.8 20.2L20 23.8L23.2 20.2L20 18L16.8 20.2Z" fill="var(--bg-base)" />
+            <circle cx="20" cy="20.6" r="1.5" fill="var(--text-primary)" />
           </svg>
-        </div>
-        <h1 class="brand-title">Dracs <span class="brand-accent">Apps</span></h1>
-      </div>
+        </span>
+        <span class="brand-wordmark">Dracs Apps</span>
+      </a>
 
-      <p class="brand-tagline">
-        Jump into daily guessing games, curated watchlists, sports trivia, and arcade worlds
-      </p>
+      <nav class="header-actions" aria-label="Theme and view controls">
+        <button
+          id="theme-trigger-btn"
+          type="button"
+          popovertarget="theme-popover"
+          class="text-control"
+          aria-label="Switch theme"
+        >
+          <span class="control-kicker">Theme</span>
+          <span id="active-theme-label" class="control-val">Winter</span>
+        </button>
+
+        <span class="header-sep" aria-hidden="true">/</span>
+
+        <button
+          id="controls-trigger-btn"
+          type="button"
+          popovertarget="backdrop-popover"
+          class="text-control"
+          aria-label="Backdrop and audio settings"
+        >
+          <span class="control-val">Backdrop</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- Viewport-Aware 9-Theme Switcher Popover (Native Popover API + Anchor Positioning) -->
-    <div id="theme-popover" popover="auto" class="theme-popover" aria-label="Choose a theme">
-      <div class="theme-popover-header">
-        <div>
-          <p class="theme-popover-title">Atmosphere &amp; Theme</p>
-          <p class="theme-popover-sub">Changes sky, particles &amp; accents live</p>
-        </div>
-        <button id="theme-popover-close" type="button" class="theme-popover-close" aria-label="Close theme picker">
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          </svg>
-        </button>
+    <!-- Viewport-Aware 11-Theme Switcher Popover -->
+    <div id="theme-popover" popover="auto" class="editorial-popover theme-popover" aria-label="Select theme">
+      <div class="popover-head">
+        <span class="popover-title">Select Theme</span>
+        <button id="theme-popover-close" type="button" class="popover-close" aria-label="Close theme switcher">Esc</button>
       </div>
 
-      <div class="theme-group">
-        <p class="theme-group-label">Seasons &amp; Cosmos</p>
-        <div class="theme-grid">
-          <button type="button" class="theme-option" data-theme-choice="winter" aria-pressed="true">
-            <span class="theme-swatch swatch-winter" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Winter</span>
-              <span class="theme-option-meta">Frost &amp; snowfall</span>
-            </span>
+      <div class="theme-section">
+        <p class="theme-section-label">Seasons</p>
+        <div class="theme-list">
+          <button type="button" class="theme-row" data-theme-choice="winter" aria-pressed="true">
+            <span class="theme-dot dot-winter" aria-hidden="true"></span>
+            <span class="theme-row-name">Winter</span>
+            <span class="theme-row-note">Frost &amp; Snow</span>
           </button>
-          <button type="button" class="theme-option" data-theme-choice="spring" aria-pressed="false">
-            <span class="theme-swatch swatch-spring" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Spring</span>
-              <span class="theme-option-meta">Sakura petals</span>
-            </span>
+          <button type="button" class="theme-row" data-theme-choice="spring" aria-pressed="false">
+            <span class="theme-dot dot-spring" aria-hidden="true"></span>
+            <span class="theme-row-name">Spring</span>
+            <span class="theme-row-note">Sakura</span>
           </button>
-          <button type="button" class="theme-option" data-theme-choice="summer" aria-pressed="false">
-            <span class="theme-swatch swatch-summer" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Summer</span>
-              <span class="theme-option-meta">Golden coast</span>
-            </span>
+          <button type="button" class="theme-row" data-theme-choice="summer" aria-pressed="false">
+            <span class="theme-dot dot-summer" aria-hidden="true"></span>
+            <span class="theme-row-name">Summer</span>
+            <span class="theme-row-note">Golden Coast</span>
           </button>
-          <button type="button" class="theme-option" data-theme-choice="autumn" aria-pressed="false">
-            <span class="theme-swatch swatch-autumn" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Autumn</span>
-              <span class="theme-option-meta">Falling maple</span>
-            </span>
-          </button>
-          <button type="button" class="theme-option theme-option-wide" data-theme-choice="supernova" aria-pressed="false">
-            <span class="theme-swatch swatch-supernova" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Supernova</span>
-              <span class="theme-option-meta">Cosmic galaxy &amp; shooting stars</span>
-            </span>
+          <button type="button" class="theme-row" data-theme-choice="autumn" aria-pressed="false">
+            <span class="theme-dot dot-autumn" aria-hidden="true"></span>
+            <span class="theme-row-name">Autumn</span>
+            <span class="theme-row-note">Falling Maple</span>
           </button>
         </div>
       </div>
 
-      <div class="theme-group">
-        <p class="theme-group-label">Anime Worlds</p>
-        <div class="theme-grid">
-          <button type="button" class="theme-option" data-theme-choice="berserk" aria-pressed="false">
-            <span class="theme-swatch swatch-berserk" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Berserk</span>
-              <span class="theme-option-meta">Crimson Eclipse</span>
-            </span>
+      <div class="theme-section">
+        <p class="theme-section-label">Cosmos &amp; Cinema</p>
+        <div class="theme-list">
+          <button type="button" class="theme-row" data-theme-choice="supernova" aria-pressed="false">
+            <span class="theme-dot dot-supernova" aria-hidden="true"></span>
+            <span class="theme-row-name">Supernova</span>
+            <span class="theme-row-note">Deep Space</span>
           </button>
-          <button type="button" class="theme-option" data-theme-choice="onepiece" aria-pressed="false">
-            <span class="theme-swatch swatch-onepiece" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">One Piece</span>
-              <span class="theme-option-meta">Grand Line Gold</span>
-            </span>
+          <button type="button" class="theme-row" data-theme-choice="interstellar" aria-pressed="false">
+            <span class="theme-dot dot-interstellar" aria-hidden="true"></span>
+            <span class="theme-row-name">Interstellar</span>
+            <span class="theme-row-note">Gargantua</span>
           </button>
-          <button type="button" class="theme-option" data-theme-choice="naruto" aria-pressed="false">
-            <span class="theme-swatch swatch-naruto" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Naruto</span>
-              <span class="theme-option-meta">Konoha Chakra</span>
-            </span>
+        </div>
+      </div>
+
+      <div class="theme-section">
+        <p class="theme-section-label">Anime</p>
+        <div class="theme-list">
+          <button type="button" class="theme-row" data-theme-choice="berserk" aria-pressed="false">
+            <span class="theme-dot dot-berserk" aria-hidden="true"></span>
+            <span class="theme-row-name">Berserk</span>
+            <span class="theme-row-note">The Eclipse</span>
           </button>
-          <button type="button" class="theme-option" data-theme-choice="chainsawman" aria-pressed="false">
-            <span class="theme-swatch swatch-chainsawman" aria-hidden="true"></span>
-            <span class="theme-option-text">
-              <span class="theme-option-name">Chainsaw Man</span>
-              <span class="theme-option-meta">Noir &amp; Hazard</span>
-            </span>
+          <button type="button" class="theme-row" data-theme-choice="onepiece" aria-pressed="false">
+            <span class="theme-dot dot-onepiece" aria-hidden="true"></span>
+            <span class="theme-row-name">One Piece</span>
+            <span class="theme-row-note">Grand Line</span>
+          </button>
+          <button type="button" class="theme-row" data-theme-choice="naruto" aria-pressed="false">
+            <span class="theme-dot dot-naruto" aria-hidden="true"></span>
+            <span class="theme-row-name">Naruto</span>
+            <span class="theme-row-note">Konoha</span>
+          </button>
+          <button type="button" class="theme-row" data-theme-choice="chainsawman" aria-pressed="false">
+            <span class="theme-dot dot-chainsawman" aria-hidden="true"></span>
+            <span class="theme-row-name">Chainsaw Man</span>
+            <span class="theme-row-note">Tokyo Noir</span>
+          </button>
+          <button type="button" class="theme-row" data-theme-choice="jjk" aria-pressed="false">
+            <span class="theme-dot dot-jjk" aria-hidden="true"></span>
+            <span class="theme-row-name">Jujutsu Kaisen</span>
+            <span class="theme-row-note">Limitless</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Compact Category Filter & Instant Search Toolbar -->
-    <div class="hub-toolbar animate-toolbar" role="region" aria-label="Filter apps">
-      <div class="filter-pills" role="group" aria-label="App categories">
-        <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">
-          All <span class="filter-count">13</span>
-        </button>
-        <button type="button" class="filter-pill" data-filter="featured" aria-pressed="false">
-          Featured <span class="filter-count">4</span>
-        </button>
-        <button type="button" class="filter-pill" data-filter="media" aria-pressed="false">
-          Movies &amp; Media <span class="filter-count">4</span>
-        </button>
-        <button type="button" class="filter-pill" data-filter="games" aria-pressed="false">
-          Games &amp; Arcade <span class="filter-count">5</span>
-        </button>
-        <button type="button" class="filter-pill" data-filter="trivia" aria-pressed="false">
-          Trivia &amp; Brain <span class="filter-count">5</span>
-        </button>
+    <!-- Subtle Backdrop & Audio Settings Popover (Zero Floating Pill Clutter) -->
+    <div id="backdrop-popover" popover="auto" class="editorial-popover backdrop-popover" aria-label="Backdrop settings">
+      <div class="popover-head">
+        <span class="popover-title">Backdrop</span>
+        <button id="backdrop-popover-close" type="button" class="popover-close" aria-label="Close backdrop settings">Esc</button>
       </div>
 
-      <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle cx="9" cy="9" r="5.8" stroke="currentColor" stroke-width="1.7" />
-          <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-        </svg>
-        <label for="portal-search" class="sr-only">Search apps</label>
-        <input
-          id="portal-search"
-          type="search"
-          maxlength="100"
-          class="search-input"
-          placeholder="Find an app..."
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <kbd id="portal-search-shortcut" class="search-shortcut" aria-hidden="true">/</kbd>
-        <button
-          id="portal-search-clear"
-          type="button"
-          class="search-clear is-hidden"
-          aria-label="Clear search"
-        >
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          </svg>
-        </button>
+      <div class="setting-row">
+        <label for="blur-slider" class="setting-label">Video Blur</label>
+        <div class="setting-slider-wrap">
+          <input id="blur-slider" type="range" min="0" max="20" step="0.5" value="4" class="blur-slider" />
+          <span id="blur-value" class="setting-val">4px</span>
+        </div>
       </div>
-      <span id="filter-status-live" class="sr-only" aria-live="polite"></span>
+
+      <div class="setting-row">
+        <span class="setting-label">Hover Chimes</span>
+        <button id="sound-toggle" type="button" aria-pressed="true" class="setting-btn">On</button>
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-label">Custom Video</span>
+        <button id="video-picker-btn" type="button" class="setting-btn">Choose File</button>
+        <input id="video-file-input" type="file" accept="video/mp4,video/webm,video/ogg" class="sr-only" tabindex="-1" />
+      </div>
     </div>
 
-    <!-- 13 Compact & Mobile-Friendly Portal Tiles Grid -->
-    <section id="portal-grid" aria-label="Dracs Apps Portals" class="portal-grid">
-      <!-- Portal 1: Guess That Cinepalette (Featured — Combined Movies/TV/Anime v2 + CinePalette) -->
-      <a
-        id="portal-1"
-        href="https://cinemovies-v2.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="1"
-        data-name="Guess That Cinepalette"
-        data-categories="featured media trivia"
-        data-keywords="guess that cinepalette movies tv anime series color palette stills cinema trivia featured"
-        data-aura="rgba(168, 85, 247, 0.28)"
-        data-edge="rgba(52, 211, 153, 0.18)"
-        data-note="523.25"
-        class="portal-card portal-featured card-cinepalette-hub animate-card-1"
-      >
-        <span class="featured-top-glow" aria-hidden="true"></span>
-        <span class="featured-ambient-fill" aria-hidden="true"></span>
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="3.5" y="6" width="21" height="16" rx="3.5" stroke="currentColor" stroke-width="1.75" />
-              <path d="M9 6V22M14 6V22M19 6V22" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.72" />
-              <circle cx="22.5" cy="6.2" r="2.1" fill="#FDE68A" />
-              <path d="M11.8 11.4L16.8 14L11.8 16.6V11.4Z" fill="currentColor" />
-            </svg>
+    <!-- Centerpiece: Theme Quote with Bespoke Theme Animation Behind It -->
+    <main class="canvas-main">
+      <section class="quote-stage" aria-label="Theme quote">
+        <canvas id="quote-anim-canvas" class="quote-anim-canvas" aria-hidden="true"></canvas>
+        <div class="quote-content">
+          <p id="theme-kicker" class="quote-kicker">Winter</p>
+          <h1 id="theme-quote" class="quote-text">
+            &ldquo;In the midst of winter, I found there was, within me, an invincible summer.&rdquo;
+          </h1>
+          <p id="theme-attribution" class="quote-attribution">&mdash; Albert Camus</p>
+        </div>
+      </section>
+
+      <!-- Quiet Floating Typographic Index (Zero Cards, Zero Boxes) -->
+      <section class="index-section" aria-label="Dracs Apps Index">
+        <div class="index-toolbar">
+          <div class="index-filters" role="group" aria-label="Filter apps">
+            <button type="button" class="filter-link" data-filter="all" aria-pressed="true">All <span>13</span></button>
+            <button type="button" class="filter-link" data-filter="media" aria-pressed="false">Media <span>4</span></button>
+            <button type="button" class="filter-link" data-filter="trivia" aria-pressed="false">Trivia <span>5</span></button>
+            <button type="button" class="filter-link" data-filter="games" aria-pressed="false">Arcade <span>5</span></button>
           </div>
-          <div class="portal-card-meta">
-            <span class="portal-badge portal-badge-featured">Combined</span>
-            <span class="portal-key" title="Press key 1 to launch" aria-hidden="true">1</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+
+          <div class="search-field">
+            <label for="portal-search" class="sr-only">Filter apps</label>
+            <input
+              id="portal-search"
+              type="search"
+              maxlength="80"
+              class="search-input"
+              placeholder="Filter…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="portal-search-clear" type="button" class="search-clear is-hidden" aria-label="Clear filter">×</button>
+          </div>
+          <span id="filter-status-live" class="sr-only" aria-live="polite"></span>
+        </div>
+
+        <div id="portal-grid" class="quiet-grid">
+          <a
+            id="portal-1"
+            href="https://cinemovies-v2.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Guess That Cinepalette"
+            data-categories="media trivia"
+            data-keywords="guess that cinepalette movies tv anime series color palette stills cinema trivia"
+            data-note="523.25"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">01</span>
+              <span class="item-title">Guess That Cinepalette</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Guess That Cinepalette</h2>
-          <p class="portal-card-desc">
-            Movies, TV &amp; anime guessing combined with color palettes &amp; 3 stills
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Cinema · Palettes &amp; 3 Stills</span>
+          </a>
 
-      <!-- Portal 2: Who's That Mon -->
-      <a
-        id="portal-2"
-        href="https://pokemon-1au.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="2"
-        data-name="Who's That Mon"
-        data-categories="trivia"
-        data-keywords="whos that mon pokemon pokedex stats types region silhouette clues deduce"
-        data-aura="rgba(56, 189, 248, 0.26)"
-        data-edge="rgba(56, 189, 248, 0.16)"
-        data-note="587.33"
-        class="portal-card card-pokemon animate-card-2"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="1.8" />
-              <path d="M4.5 14H10.5M17.5 14H23.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <circle cx="14" cy="14" r="3.4" stroke="currentColor" stroke-width="1.8" />
-              <circle cx="14" cy="14" r="1.2" fill="currentColor" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 2 to launch" aria-hidden="true">2</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-2"
+            href="https://pokemon-1au.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Who's That Mon"
+            data-categories="trivia"
+            data-keywords="whos that mon pokemon pokedex stats types region silhouette clues"
+            data-note="587.33"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">02</span>
+              <span class="item-title">Who&rsquo;s That Mon</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Who&rsquo;s That Mon</h2>
-          <p class="portal-card-desc">
-            Deduce creatures by stats, types, region &amp; silhouette clues
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Trivia · Gen 1–9 Deduction</span>
+          </a>
 
-      <!-- Portal 3: Would Watch That (Featured) -->
-      <a
-        id="portal-3"
-        href="https://wouldwatchthattoo.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="3"
-        data-name="Would Watch That"
-        data-categories="featured media"
-        data-keywords="would watch that movies tv shows curated picks hidden gems watchlist featured"
-        data-aura="rgba(232, 121, 249, 0.28)"
-        data-edge="rgba(232, 121, 249, 0.18)"
-        data-note="659.25"
-        class="portal-card portal-featured card-watchthattoo animate-card-3"
-      >
-        <span class="featured-top-glow" aria-hidden="true"></span>
-        <span class="featured-ambient-fill" aria-hidden="true"></span>
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M13 5L15 10.6L20.6 12.6L15 14.6L13 20.2L11 14.6L5.4 12.6L11 10.6L13 5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-              <path d="M21 16.5L22 19.2L24.7 20.2L22 21.2L21 23.9L20 21.2L17.3 20.2L20 19.2L21 16.5Z" fill="currentColor" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-badge portal-badge-featured">Featured</span>
-            <span class="portal-key" title="Press key 3 to launch" aria-hidden="true">3</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-3"
+            href="https://wouldwatchthattoo.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Would Watch That"
+            data-categories="media"
+            data-keywords="would watch that movies tv shows curated picks hidden gems watchlist"
+            data-note="659.25"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">03</span>
+              <span class="item-title">Would Watch That</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Would Watch That</h2>
-          <p class="portal-card-desc">
-            Curated movies &amp; series — hidden gems, smart filters &amp; watchlist
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Archive · Film &amp; Series</span>
+          </a>
 
-      <!-- Portal 4: Would Play That -->
-      <a
-        id="portal-4"
-        href="https://wouldplaythat.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="4"
-        data-name="Would Play That"
-        data-categories="media"
-        data-keywords="would play that video games filter vibe difficulty deals backlog"
-        data-aura="rgba(96, 165, 250, 0.26)"
-        data-edge="rgba(96, 165, 250, 0.16)"
-        data-note="698.46"
-        class="portal-card card-wouldplaythat animate-card-4"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6.5 11.2C6.5 9.4 8 8 9.8 8H18.2C20 8 21.5 9.4 21.5 11.2L23 17.8C23.3 19.4 22.1 21 20.4 21C19.3 21 18.4 20.3 17.9 19.3L17.1 17.8H10.9L10.1 19.3C9.6 20.3 8.7 21 7.6 21C5.9 21 4.7 19.4 5 17.8L6.5 11.2Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-              <path d="M10.5 12V15.4M8.8 13.7H12.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-              <circle cx="17.8" cy="12.6" r="1.05" fill="currentColor" />
-              <circle cx="19.6" cy="14.5" r="1.05" fill="currentColor" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 4 to launch" aria-hidden="true">4</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-4"
+            href="https://wouldplaythat.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Would Play That"
+            data-categories="media"
+            data-keywords="would play that video games filter vibe difficulty deals backlog"
+            data-note="698.46"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">04</span>
+              <span class="item-title">Would Play That</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Would Play That</h2>
-          <p class="portal-card-desc">
-            Curated video games — filter by vibe, difficulty, live deals &amp; backlog
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Archive · Video Games</span>
+          </a>
 
-      <!-- Portal 5: Would Read That -->
-      <a
-        id="portal-5"
-        href="https://wouldreadthat.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="5"
-        data-name="Would Read That"
-        data-categories="media"
-        data-keywords="would read that books literary prizes timeless reads reading list"
-        data-aura="rgba(250, 204, 21, 0.26)"
-        data-edge="rgba(250, 204, 21, 0.16)"
-        data-note="783.99"
-        class="portal-card card-wouldreadthat animate-card-5"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M4.5 7.5C4.5 6.4 5.4 5.5 6.5 5.5H11C12.7 5.5 14 6.8 14 8.5V22C14 20.9 13.1 20 12 20H6.5C5.4 20 4.5 19.1 4.5 18V7.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-              <path d="M23.5 7.5C23.5 6.4 22.6 5.5 21.5 5.5H17C15.3 5.5 14 6.8 14 8.5V22C14 20.9 14.9 20 16 20H21.5C22.6 20 23.5 19.1 23.5 18V7.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 5 to launch" aria-hidden="true">5</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-5"
+            href="https://wouldreadthat.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Would Read That"
+            data-categories="media"
+            data-keywords="would read that books literary prizes timeless reads reading list"
+            data-note="783.99"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">05</span>
+              <span class="item-title">Would Read That</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Would Read That</h2>
-          <p class="portal-card-desc">
-            Discover curated books, literary prizes &amp; timeless reads for your list
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Archive · Literature</span>
+          </a>
 
-      <!-- Portal 6: Your Choice or Mine? -->
-      <a
-        id="portal-6"
-        href="https://choice-game-d0v.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="6"
-        data-name="Your Choice or Mine?"
-        data-categories="games"
-        data-keywords="your choice or mine choice game matchups dilemmas pick instincts"
-        data-aura="rgba(251, 113, 133, 0.26)"
-        data-edge="rgba(251, 113, 133, 0.16)"
-        data-note="880.00"
-        class="portal-card card-choicegame animate-card-6"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 23V14.5M14 14.5L7.5 8M14 14.5L20.5 8" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M7.5 12.5V8H12" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M16 8H20.5V12.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 6 to launch" aria-hidden="true">6</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-6"
+            href="https://choice-game-d0v.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Your Choice or Mine?"
+            data-categories="games"
+            data-keywords="your choice or mine choice game matchups dilemmas pick instincts"
+            data-note="880.00"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">06</span>
+              <span class="item-title">Your Choice or Mine?</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Your Choice or Mine?</h2>
-          <p class="portal-card-desc">
-            Pick between tough matchups, weigh dilemmas &amp; trust your instincts
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Dilemma · Matchups</span>
+          </a>
 
-      <!-- Portal 7: Cricket Game -->
-      <a
-        id="portal-7"
-        href="https://cricket-game-3kh.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="7"
-        data-name="Cricket Game"
-        data-categories="trivia"
-        data-keywords="cricket game rush t20 stadium players stats sports trivia"
-        data-aura="rgba(251, 146, 60, 0.26)"
-        data-edge="rgba(251, 146, 60, 0.16)"
-        data-note="987.77"
-        class="portal-card card-cricketgame animate-card-7"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M16.5 4.8L23.2 11.5L13.5 21.2L6.8 14.5L16.5 4.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M9.5 17.5L5.2 21.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <circle cx="20.5" cy="20.2" r="2.7" stroke="currentColor" stroke-width="1.7" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 7 to launch" aria-hidden="true">7</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-7"
+            href="https://cricket-game-3kh.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Cricket Game"
+            data-categories="trivia"
+            data-keywords="cricket game rush t20 stadium players stats sports trivia"
+            data-note="987.77"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">07</span>
+              <span class="item-title">Cricket Game</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Cricket Game</h2>
-          <p class="portal-card-desc">
-            Step onto the pitch — 60 FPS T20 arcade batting &amp; cricket action
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Sports · T20 Stadium</span>
+          </a>
 
-      <!-- Portal 8: Football Card -->
-      <a
-        id="portal-8"
-        href="https://football-card.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="8"
-        data-name="Football Card"
-        data-categories="trivia"
-        data-keywords="football card soccer pitch clash player cards ratings clubs stats sports"
-        data-aura="rgba(34, 211, 238, 0.26)"
-        data-edge="rgba(34, 211, 238, 0.16)"
-        data-note="1046.50"
-        class="portal-card card-footballcard animate-card-8"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6.5 6.8C6.5 5.8 7.3 5 8.3 5H19.7C20.7 5 21.5 5.8 21.5 6.8V16.8C21.5 19.6 18.2 21.8 14 23.2C9.8 21.8 6.5 19.6 6.5 16.8V6.8Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-              <circle cx="14" cy="12.6" r="3.4" stroke="currentColor" stroke-width="1.6" />
-              <path d="M10.8 18.2H17.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 8 to launch" aria-hidden="true">8</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-8"
+            href="https://football-card.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Football Card"
+            data-categories="trivia"
+            data-keywords="football card soccer pitch clash player cards ratings clubs stats sports"
+            data-note="1046.50"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">08</span>
+              <span class="item-title">Football Card</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Football Card</h2>
-          <p class="portal-card-desc">
-            Spot football stars from player cards, ratings, clubs &amp; career stats
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Sports · Collectible Cards</span>
+          </a>
 
-      <!-- Portal 9: Find the Pretender -->
-      <a
-        id="portal-9"
-        href="https://amongus-3kp.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="9"
-        data-name="Find the Pretender"
-        data-categories="games"
-        data-keywords="find the pretender among us impostor crewmate tasks social deduction space"
-        data-aura="rgba(248, 113, 113, 0.26)"
-        data-edge="rgba(248, 113, 113, 0.16)"
-        data-note="1108.73"
-        class="portal-card card-amongus animate-card-9"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M9.5 12C9.5 8.4 11.8 6 15 6C18.2 6 20.5 8.4 20.5 12V22.2C20.5 22.8 20 23.2 19.4 23.2H17.2C16.6 23.2 16.2 22.8 16.2 22.2V19.6H13.8V22.2C13.8 22.8 13.4 23.2 12.8 23.2H10.6C10 23.2 9.5 22.8 9.5 22.2V12Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
-              <rect x="13" y="9.5" width="7.2" height="4.4" rx="2.2" stroke="currentColor" stroke-width="1.6" />
-              <path d="M9.5 12.2H7.6C6.9 12.2 6.4 12.7 6.4 13.4V17.4C6.4 18.1 6.9 18.6 7.6 18.6H9.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 9 to launch" aria-hidden="true">9</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-9"
+            href="https://amongus-3kp.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Find the Pretender"
+            data-categories="games"
+            data-keywords="find the pretender among us impostor crewmate tasks social deduction space"
+            data-note="1108.73"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">09</span>
+              <span class="item-title">Find the Pretender</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Find the Pretender</h2>
-          <p class="portal-card-desc">
-            Spot the pretender, complete tasks &amp; test social deduction skills
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Social · Space Deduction</span>
+          </a>
 
-      <!-- Portal 10: Maps Game -->
-      <a
-        id="portal-10"
-        href="https://mapsgame.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="10"
-        data-name="Maps Game"
-        data-categories="games"
-        data-keywords="maps game terrapin globe geography locations pinpoint world explore"
-        data-aura="rgba(45, 212, 191, 0.26)"
-        data-edge="rgba(45, 212, 191, 0.16)"
-        data-note="1174.66"
-        class="portal-card card-mapsgame animate-card-10"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 23.5C14 23.5 21 17.5 21 11.8C21 7.9 17.9 4.8 14 4.8C10.1 4.8 7 7.9 7 11.8C7 17.5 14 23.5 14 23.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-              <circle cx="14" cy="11.8" r="2.7" stroke="currentColor" stroke-width="1.7" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key 0 to launch" aria-hidden="true">0</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-10"
+            href="https://mapsgame.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Maps Game"
+            data-categories="games"
+            data-keywords="maps game terrapin globe geography locations pinpoint world explore"
+            data-note="1174.66"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">10</span>
+              <span class="item-title">Maps Game</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Maps Game</h2>
-          <p class="portal-card-desc">
-            Explore the globe, pinpoint iconic locations &amp; test geography skills
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Geography · Pinpoint</span>
+          </a>
 
-      <!-- Portal 11: GuessASAP -->
-      <a
-        id="portal-11"
-        href="https://guessasap.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="11"
-        data-name="GuessASAP"
-        data-categories="trivia"
-        data-keywords="guessasap 50s 10 clues progressive timer icons fast trivia"
-        data-aura="rgba(245, 158, 11, 0.26)"
-        data-edge="rgba(245, 158, 11, 0.16)"
-        data-note="1244.51"
-        class="portal-card card-guessasap animate-card-11"
-      >
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="14" cy="15" r="8.2" stroke="currentColor" stroke-width="1.8" />
-              <path d="M11 4.2H17M14 4.2V6.8M14 11V15.2L17 16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-key" title="Press key - to launch" aria-hidden="true">-</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-11"
+            href="https://guessasap.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="GuessASAP"
+            data-categories="trivia"
+            data-keywords="guessasap 50s 10 clues progressive timer icons fast trivia"
+            data-note="1244.51"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">11</span>
+              <span class="item-title">GuessASAP</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">GuessASAP</h2>
-          <p class="portal-card-desc">
-            50s, 10 progressive clues — guess 300+ global &amp; Indian icons fast
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Trivia · 50s · 10 Clues</span>
+          </a>
 
-      <!-- Portal 12: Zomborie (Featured) -->
-      <a
-        id="portal-12"
-        href="https://zomborie.pages.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="12"
-        data-name="Zomborie"
-        data-categories="featured games"
-        data-keywords="zomborie 3d squad bridge shooter zombie hordes bosses endless waves new featured"
-        data-aura="rgba(239, 68, 68, 0.28)"
-        data-edge="rgba(251, 146, 60, 0.18)"
-        data-note="1318.51"
-        class="portal-card portal-featured card-zomborie animate-card-12"
-      >
-        <span class="featured-top-glow" aria-hidden="true"></span>
-        <span class="featured-ambient-fill" aria-hidden="true"></span>
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="14" cy="14" r="8.5" stroke="currentColor" stroke-width="1.75" />
-              <path d="M14 3.5V7.5M14 20.5V24.5M3.5 14H7.5M20.5 14H24.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              <circle cx="11.5" cy="13" r="1.2" fill="currentColor" />
-              <circle cx="16.5" cy="13" r="1.2" fill="currentColor" />
-              <path d="M11.8 17.2H16.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-badge portal-badge-featured">Featured</span>
-            <span class="portal-key" title="Press key = to launch" aria-hidden="true">=</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-12"
+            href="https://zomborie.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="Zomborie"
+            data-categories="games"
+            data-keywords="zomborie 3d squad bridge shooter zombie hordes bosses endless waves"
+            data-note="1318.51"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">12</span>
+              <span class="item-title">Zomborie</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
-        </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">Zomborie</h2>
-          <p class="portal-card-desc">
-            3D squad bridge shooter — battle zombie hordes, 5 bosses &amp; endless waves
-          </p>
-        </div>
-      </a>
+            <span class="item-meta">Arcade · 3D Squad Shooter</span>
+          </a>
 
-      <!-- Portal 13: All Are Involved (Featured — New) -->
-      <a
-        id="portal-13"
-        href="https://allareinvolved.belikemustafa.workers.dev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-index="13"
-        data-name="All Are Involved"
-        data-categories="featured games"
-        data-keywords="all are involved multiplayer party games impostor tilt it who am i 1 in 100 spectrum dial bluff check most likely friends invite link 24fps new featured"
-        data-aura="rgba(255, 192, 133, 0.28)"
-        data-edge="rgba(255, 122, 26, 0.18)"
-        data-note="1396.91"
-        class="portal-card portal-featured card-allareinvolved animate-card-13"
-      >
-        <span class="featured-top-glow" aria-hidden="true"></span>
-        <span class="featured-ambient-fill" aria-hidden="true"></span>
-        <span class="card-glint" aria-hidden="true"></span>
-        <div class="portal-card-top">
-          <div class="portal-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="10.5" cy="10.5" r="3.2" stroke="currentColor" stroke-width="1.75" />
-              <path d="M4.8 21.5C4.8 18.2 7.3 16 10.5 16C13.7 16 16.2 18.2 16.2 21.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-              <circle cx="18.5" cy="11.2" r="2.7" stroke="currentColor" stroke-width="1.65" />
-              <path d="M16.4 16.4C17.1 16.1 17.8 16 18.6 16C21.2 16 23.2 17.9 23.2 20.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
-              <path d="M21.8 4.8L22.5 6.6L24.3 7.3L22.5 8L21.8 9.8L21.1 8L19.3 7.3L21.1 6.6L21.8 4.8Z" fill="currentColor" />
-            </svg>
-          </div>
-          <div class="portal-card-meta">
-            <span class="portal-badge portal-badge-featured">New</span>
-            <span class="portal-key" title="Press key [ to launch" aria-hidden="true">[</span>
-            <span class="portal-arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none">
-                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+          <a
+            id="portal-13"
+            href="https://allareinvolved.belikemustafa.workers.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-name="All Are Involved"
+            data-categories="games"
+            data-keywords="all are involved multiplayer party games impostor tilt it who am i 1 in 100 spectrum dial bluff check most likely friends invite link 24fps"
+            data-note="1396.91"
+            class="quiet-item"
+          >
+            <span class="item-head">
+              <span class="item-num">13</span>
+              <span class="item-title">All Are Involved</span>
+              <span class="item-arrow" aria-hidden="true">↗</span>
             </span>
-          </div>
+            <span class="item-meta">Party · 7 Multiplayer Games</span>
+          </a>
         </div>
-        <div class="portal-card-body">
-          <h2 class="portal-card-title">All Are Involved</h2>
-          <p class="portal-card-desc">
-            7 animated 24fps party games — Impostor, Tilt It, Who am I?, 1 in 100 &amp; more
-          </p>
+
+        <div id="portal-empty-state" class="empty-state is-hidden" role="status">
+          <p class="empty-state-title">No matching apps</p>
+          <button id="portal-reset-filters" type="button" class="empty-reset-btn">Reset filter</button>
         </div>
-      </a>
-    </section>
 
-    <!-- Empty Filter State -->
-    <div id="portal-empty-state" class="empty-state is-hidden" role="status">
-      <p class="empty-state-title">No apps match that filter</p>
-      <p class="empty-state-sub">Try another search term or view all 13 apps.</p>
-      <button id="portal-reset-filters" type="button" class="empty-reset-btn">Show all apps</button>
-    </div>
-
-    <!-- Subtle Keyboard Shortcut Hint (Desktop only) -->
-    <div class="shortcut-tip animate-footer">
-      <p>
-        Tip: Press
-        <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd>, or <kbd>[</kbd>
-        to open any app · Press <kbd>/</kbd> to search · Press <kbd>T</kbd> to switch themes.
-      </p>
-    </div>
-  </main>
-
-  <!-- Minimal Status Toast -->
-  <div id="status-toast" class="status-toast" role="status" aria-live="polite">
-    <div class="status-toast-inner">
-      <span class="status-toast-dot" aria-hidden="true"></span>
-      <span id="status-toast-text" class="truncate">Launching app...</span>
-    </div>
+        <footer class="site-footer">
+          <span>Keys 1–9, 0, -, =, [ to launch · / to filter · T for themes</span>
+          <span id="backdrop-status">Live Video</span>
+        </footer>
+      </section>
+    </main>
   </div>
 
-  <!-- Sleek Minimal Floating Control Pill -->
-  <aside aria-label="Backdrop and Audio Controls" class="control-pill">
-    <label for="blur-slider" class="control-label">
-      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-        <circle cx="9" cy="9" r="3.2" stroke="currentColor" stroke-width="1.5" />
-        <circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.4" />
-      </svg>
-      <span class="control-desktop-text">Blur</span>
-    </label>
-
-    <input
-      id="blur-slider"
-      type="range"
-      min="0"
-      max="24"
-      step="0.5"
-      value="5"
-      aria-label="Background blur level"
-      class="blur-slider"
-    />
-
-    <span id="blur-value" class="blur-value">5px</span>
-    <span class="control-divider" aria-hidden="true"></span>
-
-    <button
-      id="sound-toggle"
-      type="button"
-      aria-pressed="true"
-      aria-label="Mute hover chimes"
-      title="Toggle gentle hover chimes"
-      class="pill-btn"
-    >
-      <svg id="sound-icon-on" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-        <path d="M3.5 7H6.2L9.8 4V14L6.2 11H3.5V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-        <path d="M12.4 6.5C13.3 7.4 13.3 10.6 12.4 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-        <path d="M14.3 4.8C16 6.8 16 11.2 14.3 13.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-      </svg>
-      <svg id="sound-icon-off" class="is-hidden" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-        <path d="M3.5 7H6.2L9.8 4V14L6.2 11H3.5V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-        <path d="M12.5 7L15.5 11M15.5 7L12.5 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-      </svg>
-    </button>
-
-    <button
-      id="video-picker-btn"
-      type="button"
-      aria-label="Load custom background video"
-      title="Load or replace background video (.mp4 / .webm / .ogg)"
-      class="pill-btn pill-btn-video"
-    >
-      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-        <rect x="2.5" y="4" width="9.5" height="10" rx="2" stroke="currentColor" stroke-width="1.4" />
-        <path d="M12 7.3L15.5 5.3V12.7L12 10.7V7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-      </svg>
-      <span class="control-desktop-text">Video</span>
-    </button>
-    <input
-      id="video-file-input"
-      type="file"
-      accept="video/mp4,video/webm,video/ogg"
-      class="sr-only"
-      tabindex="-1"
-    />
-  </aside>
+  <!-- Quiet Minimal Status Toast -->
+  <div id="status-toast" class="status-toast" role="status" aria-live="polite">
+    <span id="status-toast-text">Opening…</span>
+  </div>
 </body>
 </html>
