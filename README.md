@@ -1,6 +1,6 @@
 # Dracs Apps — Pocket Arcade & Discovery Hub
 
-A sleek, atmospheric launcher bringing together **12 web games, trivia challenges, and media discovery apps** under the **Dracs Apps** brand—with a custom geometric dragon-crest logo and **9 switchable atmospheric themes** (defaulting to **Winter**).
+A sleek, atmospheric launcher bringing together **13 web games, trivia challenges, and media discovery apps** under the **Dracs Apps** brand—with a custom geometric dragon-crest logo and **9 switchable atmospheric themes** (defaulting to **Winter**).
 
 ## 9 Switchable Themes
 
@@ -9,7 +9,7 @@ A sleek, atmospheric launcher bringing together **12 web games, trivia challenge
 
 ---
 
-## 12 Apps
+## 13 Apps
 
 | Key | App | Categories | Description |
 | :-: | :--- | :--- | :--- |
@@ -24,13 +24,14 @@ A sleek, atmospheric launcher bringing together **12 web games, trivia challenge
 | `9` | **Find the Pretender** | Games | Spot the pretender, complete tasks & test social deduction skills |
 | `0` | **Maps Game** | Games | Explore the globe, pinpoint iconic locations & test geography skills |
 | `-` | **GuessASAP** | Trivia | 50s, 10 progressive clues — guess 300+ global & Indian icons fast |
-| `=` | **Zomborie** `New` | Featured, Games | 3D squad bridge shooter — battle zombie hordes, 5 bosses & endless waves |
+| `=` | **Zomborie** `Featured` | Featured, Games | 3D squad bridge shooter — battle zombie hordes, 5 bosses & endless waves |
+| `[` | **All Are Involved** `New` | Featured, Games | 7 animated 24fps party games — Impostor, Tilt It, Who am I?, 1 in 100 & more |
 
 ---
 
 ## Keyboard Shortcuts
 
-- `1`–`9`, `0`, `-`, `=` — Launch any app directly
+- `1`–`9`, `0`, `-`, `=`, `[` — Launch any app directly
 - `/` — Focus instant search
 - `T` — Open or close the 9-theme switcher
 

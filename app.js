@@ -6,7 +6,7 @@
   const STORAGE_SOUND_KEY = 'dracs_apps_sound_enabled_v1';
   const ALLOWED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/ogg']);
   const MAX_CUSTOM_VIDEO_BYTES = 250 * 1024 * 1024;
-  const APP_COUNT = 12;
+  const APP_COUNT = 13;
 
   const THEMES = {
     winter: {
@@ -1341,7 +1341,7 @@
   }
 
   // =========================================================================
-  // 9. Keyboard Shortcuts (1–9, 0, -, =, /, T)
+  // 9. Keyboard Shortcuts (1–9, 0, -, =, [, /, T)
   // =========================================================================
   const SHORTCUT_MAP = {
     '1': 'portal-1',
@@ -1356,6 +1356,7 @@
     '0': 'portal-10',
     '-': 'portal-11',
     '=': 'portal-12',
+    '[': 'portal-13',
   };
 
   function launchPortalCard(card) {

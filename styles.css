@@ -1825,6 +1825,7 @@ input {
 .card-mapsgame { --accent-rgb: 45, 212, 191; --accent-secondary-rgb: 94, 234, 212; }
 .card-guessasap { --accent-rgb: 245, 158, 11; --accent-secondary-rgb: 251, 191, 36; }
 .card-zomborie { --accent-rgb: 239, 68, 68; --accent-secondary-rgb: 251, 146, 60; }
+.card-allareinvolved { --accent-rgb: 255, 160, 86; --accent-secondary-rgb: 255, 204, 153; }
 
 /* Empty Filter State */
 .empty-state {
@@ -1899,7 +1900,8 @@ input {
 .animate-card-10 { animation: fadeSlideUp 380ms var(--ease-out) 254ms both; }
 .animate-card-11 { animation: fadeSlideUp 380ms var(--ease-out) 270ms both; }
 .animate-card-12 { animation: fadeSlideUp 380ms var(--ease-out) 284ms both; }
-.animate-footer { animation: fadeSlideUp 380ms var(--ease-out) 300ms both; }
+.animate-card-13 { animation: fadeSlideUp 380ms var(--ease-out) 298ms both; }
+.animate-footer { animation: fadeSlideUp 380ms var(--ease-out) 314ms both; }
 
 /* Keyboard Shortcut Footer */
 .shortcut-tip {
@@ -2225,6 +2227,7 @@ input[type='range'].blur-slider::-moz-range-thumb {
   .animate-card-10,
   .animate-card-11,
   .animate-card-12,
+  .animate-card-13,
   .animate-footer,
   .bg-media-layer,
   .cosmic-badge-dot {

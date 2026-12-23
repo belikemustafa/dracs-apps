@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
   <meta name="theme-color" content="#050c18" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Dracs Apps — Atmospheric pocket arcade &amp; media discovery hub with 12 web apps and 9 switchable themes." />
+  <meta name="description" content="Dracs Apps — Atmospheric pocket arcade &amp; media discovery hub with 13 web apps and 9 switchable themes." />
   <title>Dracs Apps — Pocket Arcade &amp; Discovery Hub</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
@@ -73,7 +73,7 @@
     <div class="top-utility-bar animate-hero">
       <div class="cosmic-badge">
         <span class="cosmic-badge-dot" aria-hidden="true"></span>
-        <span id="backdrop-mode-label" class="truncate">Winter Edition · 12 Apps</span>
+        <span id="backdrop-mode-label" class="truncate">Winter Edition · 13 Apps</span>
       </div>
 
       <button
@@ -205,16 +205,16 @@
     <div class="hub-toolbar animate-toolbar" role="region" aria-label="Filter apps">
       <div class="filter-pills" role="group" aria-label="App categories">
         <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">
-          All <span class="filter-count">12</span>
+          All <span class="filter-count">13</span>
         </button>
         <button type="button" class="filter-pill" data-filter="featured" aria-pressed="false">
-          Featured <span class="filter-count">3</span>
+          Featured <span class="filter-count">4</span>
         </button>
         <button type="button" class="filter-pill" data-filter="media" aria-pressed="false">
           Movies &amp; Media <span class="filter-count">4</span>
         </button>
         <button type="button" class="filter-pill" data-filter="games" aria-pressed="false">
-          Games &amp; Arcade <span class="filter-count">4</span>
+          Games &amp; Arcade <span class="filter-count">5</span>
         </button>
         <button type="button" class="filter-pill" data-filter="trivia" aria-pressed="false">
           Trivia &amp; Brain <span class="filter-count">5</span>
@@ -251,7 +251,7 @@
       <span id="filter-status-live" class="sr-only" aria-live="polite"></span>
     </div>
 
-    <!-- 12 Compact & Mobile-Friendly Portal Tiles Grid -->
+    <!-- 13 Compact & Mobile-Friendly Portal Tiles Grid -->
     <section id="portal-grid" aria-label="Dracs Apps Portals" class="portal-grid">
       <!-- Portal 1: Guess That Cinepalette (Featured — Combined Movies/TV/Anime v2 + CinePalette) -->
       <a
@@ -738,7 +738,7 @@
             </svg>
           </div>
           <div class="portal-card-meta">
-            <span class="portal-badge portal-badge-featured">New</span>
+            <span class="portal-badge portal-badge-featured">Featured</span>
             <span class="portal-key" title="Press key = to launch" aria-hidden="true">=</span>
             <span class="portal-arrow" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="none">
@@ -754,12 +754,58 @@
           </p>
         </div>
       </a>
+
+      <!-- Portal 13: All Are Involved (Featured — New) -->
+      <a
+        id="portal-13"
+        href="https://allareinvolved.belikemustafa.workers.dev/"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-index="13"
+        data-name="All Are Involved"
+        data-categories="featured games"
+        data-keywords="all are involved multiplayer party games impostor tilt it who am i 1 in 100 spectrum dial bluff check most likely friends invite link 24fps new featured"
+        data-aura="rgba(255, 192, 133, 0.28)"
+        data-edge="rgba(255, 122, 26, 0.18)"
+        data-note="1396.91"
+        class="portal-card portal-featured card-allareinvolved animate-card-13"
+      >
+        <span class="featured-top-glow" aria-hidden="true"></span>
+        <span class="featured-ambient-fill" aria-hidden="true"></span>
+        <span class="card-glint" aria-hidden="true"></span>
+        <div class="portal-card-top">
+          <div class="portal-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="10.5" cy="10.5" r="3.2" stroke="currentColor" stroke-width="1.75" />
+              <path d="M4.8 21.5C4.8 18.2 7.3 16 10.5 16C13.7 16 16.2 18.2 16.2 21.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <circle cx="18.5" cy="11.2" r="2.7" stroke="currentColor" stroke-width="1.65" />
+              <path d="M16.4 16.4C17.1 16.1 17.8 16 18.6 16C21.2 16 23.2 17.9 23.2 20.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+              <path d="M21.8 4.8L22.5 6.6L24.3 7.3L22.5 8L21.8 9.8L21.1 8L19.3 7.3L21.1 6.6L21.8 4.8Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="portal-card-meta">
+            <span class="portal-badge portal-badge-featured">New</span>
+            <span class="portal-key" title="Press key [ to launch" aria-hidden="true">[</span>
+            <span class="portal-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </div>
+        </div>
+        <div class="portal-card-body">
+          <h2 class="portal-card-title">All Are Involved</h2>
+          <p class="portal-card-desc">
+            7 animated 24fps party games — Impostor, Tilt It, Who am I?, 1 in 100 &amp; more
+          </p>
+        </div>
+      </a>
     </section>
 
     <!-- Empty Filter State -->
     <div id="portal-empty-state" class="empty-state is-hidden" role="status">
       <p class="empty-state-title">No apps match that filter</p>
-      <p class="empty-state-sub">Try another search term or view all 12 apps.</p>
+      <p class="empty-state-sub">Try another search term or view all 13 apps.</p>
       <button id="portal-reset-filters" type="button" class="empty-reset-btn">Show all apps</button>
     </div>
 
@@ -767,7 +813,7 @@
     <div class="shortcut-tip animate-footer">
       <p>
         Tip: Press
-        <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, or <kbd>=</kbd>
+        <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd>, or <kbd>[</kbd>
         to open any app · Press <kbd>/</kbd> to search · Press <kbd>T</kbd> to switch themes.
       </p>
     </div>
