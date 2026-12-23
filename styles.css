@@ -340,9 +340,7 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   min-height: calc(var(--stable-vh, 1vh) * 100);
-  overflow-x: clip;
-  overflow-y: visible;
-  overscroll-behavior-y: auto;
+  overscroll-behavior-y: none;
 }
 
 ::selection {
@@ -428,39 +426,29 @@ input {
 }
 
 /* ==========================================================================
-   Atmospheric Backdrop Layers
+   Static Atmospheric Backdrop Layers (Locked to 100lvh — Zero Mobile Scroll Shift)
    ========================================================================== */
 
 .bg-media-layer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   background: var(--backdrop-grad);
-  animation: pageReveal 0.85s var(--ease-out) both;
-}
-
-@keyframes pageReveal {
-  from {
-    opacity: 0;
-    transform: scale(1.025);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 .bg-media-filtered {
   position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   filter: blur(var(--bg-blur)) brightness(0.92) contrast(1.1) saturate(1.22);
-  transform: translate3d(0px, 0px, 0) scale(1.03);
   transition: filter 220ms var(--ease-out);
-  will-change: transform, filter;
 }
 
 #galaxy-fallback-canvas,
@@ -480,7 +468,7 @@ input {
 #bg-video {
   z-index: 1;
   opacity: 0;
-  transition: opacity 650ms var(--ease-out);
+  transition: opacity 450ms var(--ease-out);
 }
 
 #bg-video.is-playing {
@@ -489,7 +477,11 @@ input {
 
 .cosmic-vignette {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 1;
   pointer-events: none;
   background:
@@ -501,7 +493,11 @@ input {
   --edge-rgb: 125, 211, 252;
   --edge-alpha: 0.08;
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 1;
   pointer-events: none;
   background: radial-gradient(
@@ -513,9 +509,11 @@ input {
 
 #shooting-stars-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 2;
   pointer-events: none;
   opacity: 0.92;
@@ -523,9 +521,11 @@ input {
 
 #sparkle-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 4;
   pointer-events: none;
   filter: blur(1.6px);

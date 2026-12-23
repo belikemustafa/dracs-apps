@@ -419,9 +419,21 @@
     blurSlider.addEventListener('input', (e) => updateBlur(e.target.value, true));
   }
 
+  function getLockedCanvasSize(el) {
+    const w = Math.max(
+      1,
+      (el && el.clientWidth) || window.innerWidth || document.documentElement.clientWidth || 1
+    );
+    const h = Math.max(
+      1,
+      (el && el.clientHeight) || window.innerHeight || document.documentElement.clientHeight || 1
+    );
+    return { w, h };
+  }
+
   function syncBackdropVideoForTheme() {
     const t = THEMES[currentTheme] || THEMES.winter;
-    const shouldShowVideo = Boolean(bgVideo && (customVideoLoaded || (currentTheme === 'supernova' && bgVideoReady)));
+    const shouldShowVideo = Boolean(bgVideo && customVideoLoaded);
 
     if (shouldShowVideo) {
       bgVideoActive = true;
@@ -431,10 +443,6 @@
       } else if (!document.hidden) {
         bgVideo.play().catch(() => {});
       }
-      if (galaxyRafId) {
-        window.cancelAnimationFrame(galaxyRafId);
-        galaxyRafId = null;
-      }
     } else {
       bgVideoActive = false;
       if (bgVideo) {
@@ -443,9 +451,7 @@
       }
       if (galaxyFallbackCtx) {
         resizeGalaxyFallback();
-        if (!galaxyRafId) {
-          galaxyRafId = window.requestAnimationFrame(renderThemeBackdrop);
-        }
+        renderThemeBackdrop();
       }
     }
 
@@ -457,7 +463,7 @@
   }
 
   // =========================================================================
-  // 4. Theme Backdrop Canvas (Aurora / Eclipse / Chakra / Nebula / Seasons)
+  // 4. Static Theme Backdrop Canvas (Locked 100lvh — Zero Scroll/Drift Motion)
   // =========================================================================
   let galW = 1;
   let galH = 1;
@@ -483,18 +489,18 @@
   function resizeGalaxyFallback() {
     if (!galaxyFallbackCanvas || !galaxyFallbackCtx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    galW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-    galH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    const size = getLockedCanvasSize(galaxyFallbackCanvas);
+    galW = size.w;
+    galH = size.h;
     galaxyFallbackCanvas.width = Math.floor(galW * dpr);
     galaxyFallbackCanvas.height = Math.floor(galH * dpr);
     galaxyFallbackCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function renderThemeBackdrop(ts) {
+  function renderThemeBackdrop() {
     galaxyRafId = null;
     if (!galaxyFallbackCtx || bgVideoActive) return;
     if (galW <= 1 || galH <= 1) resizeGalaxyFallback();
-    const t = prefersReducedMotion ? 0 : (ts || performance.now()) * 0.00022;
     const cx = galW * 0.5;
     const cy = galH * 0.44;
     const span = Math.min(galW, galH);
@@ -509,12 +515,12 @@
     galaxyFallbackCtx.fillStyle = skyGrad;
     galaxyFallbackCtx.fillRect(0, 0, galW, galH);
 
-    // 2. Soft Drifting Atmospheric Blobs
+    // 2. Static Atmospheric Glows
     galaxyFallbackCtx.globalCompositeOperation = 'screen';
     const positions = [
-      { x: cx + span * 0.08 * Math.sin(t * 0.8), y: cy - span * 0.14, r: span * 0.52 },
-      { x: cx - span * 0.28 * Math.cos(t * 0.7), y: cy + span * 0.06 * Math.sin(t), r: span * 0.48 },
-      { x: cx + span * 0.28 * Math.cos(t * 0.6), y: cy + span * 0.12 * Math.cos(t * 0.8), r: span * 0.46 },
+      { x: cx + span * 0.04, y: cy - span * 0.14, r: span * 0.52 },
+      { x: cx - span * 0.26, y: cy + span * 0.06, r: span * 0.48 },
+      { x: cx + span * 0.26, y: cy + span * 0.12, r: span * 0.46 },
     ];
     cfg.blobs.forEach((b, idx) => {
       const p = positions[idx % positions.length];
@@ -526,16 +532,15 @@
       galaxyFallbackCtx.fillRect(0, 0, galW, galH);
     });
 
-    // 3. Theme-Signature Backdrop Motif
+    // 3. Static Theme-Signature Backdrop Motif
     if (currentTheme === 'winter') {
-      // Soft Northern Lights Aurora Ribbon
       galaxyFallbackCtx.save();
       for (let band = 0; band < 2; band++) {
         galaxyFallbackCtx.beginPath();
         const baseY = galH * (0.2 + band * 0.12);
         galaxyFallbackCtx.moveTo(0, baseY);
         for (let x = 0; x <= galW; x += 60) {
-          const wave = Math.sin(x * 0.004 + t * 2.2 + band * 1.9) * 34 + Math.cos(x * 0.008 - t * 1.5) * 18;
+          const wave = Math.sin(x * 0.004 + band * 1.9) * 32 + Math.cos(x * 0.008) * 16;
           galaxyFallbackCtx.lineTo(x, baseY + wave);
         }
         galaxyFallbackCtx.lineWidth = band === 0 ? 52 : 34;
@@ -544,7 +549,6 @@
       }
       galaxyFallbackCtx.restore();
     } else if (currentTheme === 'berserk') {
-      // Iconic Crimson Eclipse Halo
       const ex = cx;
       const ey = galH * 0.26;
       const er = Math.min(galW, galH) * 0.14;
@@ -563,13 +567,12 @@
       galaxyFallbackCtx.arc(ex, ey, er * 0.88, 0, Math.PI * 2);
       galaxyFallbackCtx.fill();
     } else if (currentTheme === 'chainsawman') {
-      // Gritty Industrial Hazard Accent Stripes
       galaxyFallbackCtx.save();
       galaxyFallbackCtx.globalCompositeOperation = 'screen';
       galaxyFallbackCtx.strokeStyle = 'rgba(250, 204, 21, 0.08)';
       galaxyFallbackCtx.lineWidth = 28;
       for (let i = -2; i < 6; i++) {
-        const sx = i * 240 + ((t * 90) % 240);
+        const sx = i * 240 + 80;
         galaxyFallbackCtx.beginPath();
         galaxyFallbackCtx.moveTo(sx, 0);
         galaxyFallbackCtx.lineTo(sx - galH * 0.55, galH);
@@ -579,9 +582,8 @@
     } else if (currentTheme === 'supernova') {
       for (let i = 0; i < galArms.length; i++) {
         const st = galArms[i];
-        const a = st.angle + (prefersReducedMotion ? 0 : t * 0.5);
-        const x = cx + Math.cos(a) * st.radius * galW * 0.86;
-        const y = cy + Math.sin(a) * st.radius * galH * 0.72;
+        const x = cx + Math.cos(st.angle) * st.radius * galW * 0.86;
+        const y = cy + Math.sin(st.angle) * st.radius * galH * 0.72;
         const g = galaxyFallbackCtx.createRadialGradient(x, y, 0, x, y, st.size * 3.2);
         g.addColorStop(0, `rgba(${st.col[0]}, ${st.col[1]}, ${st.col[2]}, ${st.alpha.toFixed(2)})`);
         g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -590,10 +592,6 @@
         galaxyFallbackCtx.arc(x, y, st.size * 3.2, 0, Math.PI * 2);
         galaxyFallbackCtx.fill();
       }
-    }
-
-    if (!prefersReducedMotion && !document.hidden) {
-      galaxyRafId = window.requestAnimationFrame(renderThemeBackdrop);
     }
   }
 
@@ -687,309 +685,143 @@
   });
 
   // =========================================================================
-  // 5. Foreground 9-Theme Particle System (Snow, Petals, Leaves, Embers, etc.)
+  // 5. Static Foreground 9-Theme Accents (Locked 100lvh — Zero Drift/Scroll Shift)
   // =========================================================================
   const shootingCanvas = document.getElementById('shooting-stars-canvas');
   const shootingCtx = shootingCanvas ? shootingCanvas.getContext('2d') : null;
   let shootW = 1;
   let shootH = 1;
-  let themeParticles = [];
-  let shootingStars = [];
-  let nextShootDelay = 1800;
-  let lastShootTimestamp = 0;
   let shootRafId = null;
+
+  function makeSeededRng(seedStr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function () {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
 
   function resizeShootingCanvas() {
     if (!shootingCanvas || !shootingCtx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    shootW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
-    shootH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    const size = getLockedCanvasSize(shootingCanvas);
+    shootW = size.w;
+    shootH = size.h;
     shootingCanvas.width = Math.floor(shootW * dpr);
     shootingCanvas.height = Math.floor(shootH * dpr);
     shootingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function seedThemeParticles() {
-    themeParticles = [];
-    shootingStars = [];
+  function renderStaticThemeDetails() {
+    if (!shootingCtx) return;
+    if (shootW <= 1 || shootH <= 1) resizeShootingCanvas();
+    shootingCtx.clearRect(0, 0, shootW, shootH);
+
     const mode = (THEMES[currentTheme] || THEMES.winter).particleMode;
+    const rng = makeSeededRng(`dracs-static-${currentTheme}`);
     const density = isCoarseTouch ? 0.65 : 1;
 
-    if (mode === 'snow') {
-      const count = Math.round(78 * density);
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 1.1 + Math.random() * 3.1,
-          vy: 18 + Math.random() * 44,
-          vx: -10 + Math.random() * 20,
-          phase: Math.random() * Math.PI * 2,
-          sway: 10 + Math.random() * 22,
-          alpha: 0.35 + Math.random() * 0.55,
-        });
-      }
-    } else if (mode === 'petals') {
-      const count = Math.round(46 * density);
-      const colors = ['#fbcfe8', '#f9a8d4', '#fdf2f8', '#f472b6'];
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 4 + Math.random() * 4.5,
-          vy: 22 + Math.random() * 34,
-          vx: 14 + Math.random() * 28,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 2.2,
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length],
-          alpha: 0.48 + Math.random() * 0.42,
-        });
-      }
-    } else if (mode === 'leaves') {
-      const count = Math.round(40 * density);
-      const colors = ['#fb923c', '#ea580c', '#fcd34d', '#dc2626', '#f59e0b'];
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 5 + Math.random() * 5,
-          vy: 26 + Math.random() * 40,
-          vx: -18 + Math.random() * 36,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 2.8,
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length],
-          alpha: 0.55 + Math.random() * 0.35,
-        });
-      }
-    } else if (mode === 'fireflies') {
-      const count = Math.round(48 * density);
-      const colors = ['253, 224, 71', '251, 191, 36', '45, 212, 191'];
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 2.2 + Math.random() * 3.5,
-          vy: -(8 + Math.random() * 18),
-          vx: (Math.random() - 0.5) * 18,
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length],
-          alpha: 0.35 + Math.random() * 0.55,
-        });
-      }
-    } else if (mode === 'berserk') {
-      const count = Math.round(62 * density);
-      const colors = ['239, 68, 68', '248, 113, 113', '251, 146, 60', '209, 213, 219'];
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 1.2 + Math.random() * 2.8,
-          vy: -(24 + Math.random() * 58),
-          vx: (Math.random() - 0.5) * 24,
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length],
-          alpha: 0.35 + Math.random() * 0.55,
-        });
-      }
-    } else if (mode === 'onepiece') {
-      const count = Math.round(54 * density);
-      const colors = ['250, 204, 21', '125, 211, 252', '254, 240, 138'];
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 1.5 + Math.random() * 3.2,
-          vy: -(12 + Math.random() * 24),
-          vx: 10 + Math.random() * 24,
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length],
-          alpha: 0.32 + Math.random() * 0.52,
-        });
-      }
-    } else if (mode === 'naruto') {
-      const count = Math.round(58 * density);
-      const colors = ['249, 115, 22', '56, 189, 248', '253, 224, 71'];
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 1.6 + Math.random() * 3.2,
-          vy: -(20 + Math.random() * 44),
-          vx: (Math.random() - 0.5) * 28,
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length],
-          alpha: 0.4 + Math.random() * 0.5,
-        });
-      }
-    } else if (mode === 'chainsawman') {
-      const count = Math.round(54 * density);
-      const colors = ['250, 204, 21', '239, 68, 68', '244, 244, 245'];
-      for (let i = 0; i < count; i++) {
-        themeParticles.push({
-          x: Math.random() * shootW,
-          y: Math.random() * shootH,
-          r: 1.4 + Math.random() * 2.6,
-          vy: 45 + Math.random() * 85,
-          vx: -(35 + Math.random() * 65),
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length],
-          alpha: 0.42 + Math.random() * 0.5,
-        });
-      }
-    }
-  }
-
-  function spawnShootingStar() {
-    const fromLeft = Math.random() < 0.6;
-    const startX = fromLeft ? Math.random() * shootW * 0.65 : shootW * (0.35 + Math.random() * 0.65);
-    const startY = Math.random() * shootH * 0.42;
-    const angle = fromLeft ? 0.34 + Math.random() * 0.28 : Math.PI - (0.34 + Math.random() * 0.28);
-    const speed = 520 + Math.random() * 360;
-    shootingStars.push({
-      x: startX,
-      y: startY,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      length: 95 + Math.random() * 90,
-      life: 0,
-      maxLife: 0.72 + Math.random() * 0.45,
-      width: 1.2 + Math.random() * 0.9,
-    });
-  }
-
-  function renderThemeParticles(timestamp) {
-    shootRafId = null;
-    if (!shootingCtx || document.hidden || prefersReducedMotion) return;
-
-    const safeTime = Number.isFinite(timestamp) ? timestamp : performance.now();
-    const dt = lastShootTimestamp
-      ? Math.min(0.05, Math.max(0.001, (safeTime - lastShootTimestamp) / 1000))
-      : 0.016;
-    lastShootTimestamp = safeTime;
-
-    if (shootW <= 1 || shootH <= 1) {
-      resizeShootingCanvas();
-      seedThemeParticles();
-    }
-
-    shootingCtx.clearRect(0, 0, shootW, shootH);
-    const mode = (THEMES[currentTheme] || THEMES.winter).particleMode;
-
     if (mode === 'supernova') {
-      nextShootDelay -= dt * 1000;
-      if (nextShootDelay <= 0 && shootingStars.length < 2) {
-        spawnShootingStar();
-        nextShootDelay = 3600 + Math.random() * 5000;
-      }
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const s = shootingStars[i];
-        s.life += dt;
-        if (s.life >= s.maxLife) {
-          shootingStars.splice(i, 1);
-          continue;
-        }
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        const fade = Math.sin((s.life / s.maxLife) * Math.PI);
-        const mag = Math.hypot(s.vx, s.vy) || 1;
-        const tailX = s.x - (s.vx / mag) * s.length;
-        const tailY = s.y - (s.vy / mag) * s.length;
-        const grad = shootingCtx.createLinearGradient(s.x, s.y, tailX, tailY);
-        grad.addColorStop(0, `rgba(255, 250, 232, ${(0.82 * fade).toFixed(3)})`);
-        grad.addColorStop(0.3, `rgba(253, 214, 138, ${(0.38 * fade).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(253, 214, 138, 0)');
-        shootingCtx.strokeStyle = grad;
-        shootingCtx.lineWidth = s.width;
-        shootingCtx.lineCap = 'round';
+      const count = Math.round(90 * density);
+      const colors = ['255, 250, 232', '253, 214, 138', '165, 180, 252', '125, 211, 252'];
+      for (let i = 0; i < count; i++) {
+        const x = rng() * shootW;
+        const y = rng() * shootH;
+        const r = 0.8 + rng() * 2.1;
+        const a = 0.25 + rng() * 0.6;
+        const col = colors[i % colors.length];
+        const g = shootingCtx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+        g.addColorStop(0, `rgba(${col}, ${a.toFixed(2)})`);
+        g.addColorStop(1, `rgba(${col}, 0)`);
+        shootingCtx.fillStyle = g;
         shootingCtx.beginPath();
-        shootingCtx.moveTo(s.x, s.y);
-        shootingCtx.lineTo(tailX, tailY);
-        shootingCtx.stroke();
+        shootingCtx.arc(x, y, r * 2.4, 0, Math.PI * 2);
+        shootingCtx.fill();
       }
     } else if (mode === 'snow') {
-      for (let i = 0; i < themeParticles.length; i++) {
-        const p = themeParticles[i];
-        p.phase += dt * 1.15;
-        p.x += (p.vx + Math.sin(p.phase) * p.sway) * dt;
-        p.y += p.vy * dt;
-        if (p.y > shootH + 8) { p.y = -8; p.x = Math.random() * shootW; }
-        if (p.x > shootW + 8) p.x = -8;
-        if (p.x < -8) p.x = shootW + 8;
-
-        const g = shootingCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.8);
-        g.addColorStop(0, `rgba(240, 249, 255, ${p.alpha.toFixed(2)})`);
-        g.addColorStop(0.55, `rgba(186, 230, 253, ${(p.alpha * 0.55).toFixed(2)})`);
+      const count = Math.round(78 * density);
+      for (let i = 0; i < count; i++) {
+        const x = rng() * shootW;
+        const y = rng() * shootH;
+        const r = 1.1 + rng() * 3.0;
+        const a = 0.3 + rng() * 0.55;
+        const g = shootingCtx.createRadialGradient(x, y, 0, x, y, r * 1.8);
+        g.addColorStop(0, `rgba(240, 249, 255, ${a.toFixed(2)})`);
+        g.addColorStop(0.55, `rgba(186, 230, 253, ${(a * 0.55).toFixed(2)})`);
         g.addColorStop(1, 'rgba(186, 230, 253, 0)');
         shootingCtx.fillStyle = g;
         shootingCtx.beginPath();
-        shootingCtx.arc(p.x, p.y, p.r * 1.8, 0, Math.PI * 2);
+        shootingCtx.arc(x, y, r * 1.8, 0, Math.PI * 2);
         shootingCtx.fill();
       }
     } else if (mode === 'petals' || mode === 'leaves') {
-      for (let i = 0; i < themeParticles.length; i++) {
-        const p = themeParticles[i];
-        p.phase += dt * 1.5;
-        p.rot += p.vrot * dt;
-        p.x += (p.vx + Math.sin(p.phase) * 26) * dt;
-        p.y += p.vy * dt;
-        if (p.y > shootH + 14) { p.y = -14; p.x = Math.random() * shootW; }
-        if (p.x > shootW + 14) p.x = -14;
-        if (p.x < -14) p.x = shootW + 14;
-
+      const count = Math.round((mode === 'petals' ? 46 : 40) * density);
+      const colors =
+        mode === 'petals'
+          ? ['#fbcfe8', '#f9a8d4', '#fdf2f8', '#f472b6']
+          : ['#fb923c', '#ea580c', '#fcd34d', '#dc2626', '#f59e0b'];
+      for (let i = 0; i < count; i++) {
+        const x = rng() * shootW;
+        const y = rng() * shootH;
+        const r = (mode === 'petals' ? 4 : 5) + rng() * 4.5;
+        const rot = rng() * Math.PI * 2;
+        const a = 0.42 + rng() * 0.4;
         shootingCtx.save();
-        shootingCtx.translate(p.x, p.y);
-        shootingCtx.rotate(p.rot);
-        shootingCtx.globalAlpha = p.alpha;
-        shootingCtx.fillStyle = p.color;
+        shootingCtx.translate(x, y);
+        shootingCtx.rotate(rot);
+        shootingCtx.globalAlpha = a;
+        shootingCtx.fillStyle = colors[i % colors.length];
         shootingCtx.beginPath();
-        const scaleY = 0.45 + 0.55 * Math.abs(Math.cos(p.phase));
-        shootingCtx.ellipse(0, 0, p.r, p.r * (mode === 'petals' ? 0.55 : 0.72) * scaleY, 0, 0, Math.PI * 2);
+        shootingCtx.ellipse(0, 0, r, r * (mode === 'petals' ? 0.52 : 0.68), 0, 0, Math.PI * 2);
         shootingCtx.fill();
         shootingCtx.restore();
       }
     } else if (mode === 'chainsawman') {
-      for (let i = 0; i < themeParticles.length; i++) {
-        const p = themeParticles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        if (p.y > shootH + 16 || p.x < -16) {
-          p.x = Math.random() * (shootW + 160);
-          p.y = -12;
-        }
-        shootingCtx.strokeStyle = `rgba(${p.color}, ${p.alpha.toFixed(2)})`;
-        shootingCtx.lineWidth = p.r * 0.7;
+      const count = Math.round(52 * density);
+      const colors = ['250, 204, 21', '239, 68, 68', '244, 244, 245'];
+      for (let i = 0; i < count; i++) {
+        const x = rng() * shootW;
+        const y = rng() * shootH;
+        const len = 8 + rng() * 14;
+        const a = 0.35 + rng() * 0.45;
+        shootingCtx.strokeStyle = `rgba(${colors[i % colors.length]}, ${a.toFixed(2)})`;
+        shootingCtx.lineWidth = 1.2 + rng() * 1.4;
         shootingCtx.lineCap = 'round';
         shootingCtx.beginPath();
-        shootingCtx.moveTo(p.x, p.y);
-        shootingCtx.lineTo(p.x - p.vx * 0.08, p.y - p.vy * 0.08);
+        shootingCtx.moveTo(x, y);
+        shootingCtx.lineTo(x + len * 0.55, y - len * 0.85);
         shootingCtx.stroke();
       }
     } else {
-      // Rising glowing motes / embers / chakra / treasure sparkles
-      for (let i = 0; i < themeParticles.length; i++) {
-        const p = themeParticles[i];
-        p.phase += dt * 2.2;
-        p.x += (p.vx + Math.sin(p.phase) * 16) * dt;
-        p.y += p.vy * dt;
-        if (p.y < -12) { p.y = shootH + 12; p.x = Math.random() * shootW; }
-        if (p.x > shootW + 12) p.x = -12;
-        if (p.x < -12) p.x = shootW + 12;
-
-        const twinkle = 0.55 + 0.45 * Math.sin(p.phase * 1.4);
-        const a = p.alpha * twinkle;
-        const g = shootingCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
-        g.addColorStop(0, `rgba(${p.color}, ${a.toFixed(2)})`);
-        g.addColorStop(1, `rgba(${p.color}, 0)`);
+      const paletteMap = {
+        fireflies: ['253, 224, 71', '251, 191, 36', '45, 212, 191'],
+        berserk: ['239, 68, 68', '248, 113, 113', '251, 146, 60', '209, 213, 219'],
+        onepiece: ['250, 204, 21', '125, 211, 252', '254, 240, 138'],
+        naruto: ['249, 115, 22', '56, 189, 248', '253, 224, 71'],
+      };
+      const colors = paletteMap[mode] || paletteMap.fireflies;
+      const count = Math.round(56 * density);
+      for (let i = 0; i < count; i++) {
+        const x = rng() * shootW;
+        const y = rng() * shootH;
+        const r = 1.5 + rng() * 3.1;
+        const a = 0.32 + rng() * 0.5;
+        const col = colors[i % colors.length];
+        const g = shootingCtx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+        g.addColorStop(0, `rgba(${col}, ${a.toFixed(2)})`);
+        g.addColorStop(1, `rgba(${col}, 0)`);
         shootingCtx.fillStyle = g;
         shootingCtx.beginPath();
-        shootingCtx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
+        shootingCtx.arc(x, y, r * 2.6, 0, Math.PI * 2);
         shootingCtx.fill();
       }
     }
-
-    shootRafId = window.requestAnimationFrame(renderThemeParticles);
   }
 
   // =========================================================================
@@ -1078,10 +910,7 @@
     if (persist) safeStorageSet(STORAGE_THEME_KEY, nextId);
     resetAmbientTargets();
     syncBackdropVideoForTheme();
-    seedThemeParticles();
-    if (!bgVideoActive && galaxyFallbackCtx) {
-      renderThemeBackdrop(performance.now());
-    }
+    renderStaticThemeDetails();
     if (chime) playCosmicTone(cfg.note, 0.02, 0.18);
     if (notify) showToast(`${cfg.name} theme active`, 1600);
   }
@@ -1355,21 +1184,6 @@
         const halfD = (magicDot.offsetWidth || 10) * 0.5;
         magicDot.style.transform = `translate3d(${(smoothDot.x - halfD).toFixed(1)}px, ${(smoothDot.y - halfD).toFixed(1)}px, 0)`;
       }
-
-      if (!prefersReducedMotion && bgMediaFiltered) {
-        const targetPx = ((pointer.x / Math.max(1, window.innerWidth)) - 0.5) * -14;
-        const targetPy = ((pointer.y / Math.max(1, window.innerHeight)) - 0.5) * -10;
-        smoothParallax.x += (targetPx - smoothParallax.x) * 0.07;
-        smoothParallax.y += (targetPy - smoothParallax.y) * 0.07;
-        if (Math.abs(targetPx - smoothParallax.x) + Math.abs(targetPy - smoothParallax.y) > 0.08) {
-          keepRunning = true;
-        }
-        const nextTransform = `translate3d(${smoothParallax.x.toFixed(2)}px, ${smoothParallax.y.toFixed(2)}px, 0) scale(1.03)`;
-        if (nextTransform !== lastLeafVars.parallaxTransform) {
-          bgMediaFiltered.style.transform = nextTransform;
-          lastLeafVars.parallaxTransform = nextTransform;
-        }
-      }
     }
 
     if (!isCoarseTouch) {
@@ -1602,9 +1416,19 @@
   });
 
   // =========================================================================
-  // 10. Lifecycle, Visibility & Reduced-Motion Sync
+  // 10. Lifecycle, Visibility & Static Resize Sync
   // =========================================================================
   let visualsStarted = false;
+
+  function redrawStaticBackdrops() {
+    if (!bgVideoActive) {
+      resizeGalaxyFallback();
+      renderThemeBackdrop();
+    }
+    resizeShootingCanvas();
+    renderStaticThemeDetails();
+    if (!isCoarseTouch) resizeSparkleCanvas();
+  }
 
   function startVisuals() {
     if (visualsStarted) return;
@@ -1614,10 +1438,6 @@
     if (!isCoarseTouch) resizeSparkleCanvas();
 
     applyTheme(currentTheme, { persist: false, notify: false, chime: false });
-
-    if (!prefersReducedMotion && !document.hidden) {
-      shootRafId = window.requestAnimationFrame(renderThemeParticles);
-    }
     wakeInteractiveLoop();
   }
 
@@ -1629,21 +1449,12 @@
         toastTimer = null;
       }
       if (bgVideo && !bgVideo.paused) bgVideo.pause();
-      if (galaxyRafId) { window.cancelAnimationFrame(galaxyRafId); galaxyRafId = null; }
-      if (shootRafId) { window.cancelAnimationFrame(shootRafId); shootRafId = null; }
       if (interactiveRafId) { window.cancelAnimationFrame(interactiveRafId); interactiveRafId = null; }
     } else {
       if (toastRemaining > 0 && statusToast && statusToast.classList.contains('is-open')) {
         scheduleToastHide(toastRemaining);
       }
       if (bgVideo && bgVideoActive && !prefersReducedMotion) bgVideo.play().catch(() => {});
-      lastShootTimestamp = 0;
-      if (!bgVideoActive && !galaxyRafId) {
-        galaxyRafId = window.requestAnimationFrame(renderThemeBackdrop);
-      }
-      if (!prefersReducedMotion && !shootRafId) {
-        shootRafId = window.requestAnimationFrame(renderThemeParticles);
-      }
       wakeInteractiveLoop();
     }
   });
@@ -1653,15 +1464,8 @@
       prefersReducedMotion = e.matches;
       if (prefersReducedMotion) {
         if (bgVideo && !bgVideo.paused) bgVideo.pause();
-        if (shootRafId) { window.cancelAnimationFrame(shootRafId); shootRafId = null; }
-        if (shootingCtx) shootingCtx.clearRect(0, 0, shootW, shootH);
-        if (bgMediaFiltered) {
-          bgMediaFiltered.style.transform = 'translate3d(0px, 0px, 0) scale(1.03)';
-          lastLeafVars.parallaxTransform = '';
-        }
       } else if (!document.hidden) {
         if (bgVideo && bgVideoActive) bgVideo.play().catch(() => {});
-        if (!shootRafId) shootRafId = window.requestAnimationFrame(renderThemeParticles);
         wakeInteractiveLoop();
       }
     });
@@ -1674,10 +1478,8 @@
     () => {
       window.setTimeout(() => {
         updateStableVh(true);
-        if (!bgVideoActive) resizeGalaxyFallback();
-        resizeShootingCanvas();
-        seedThemeParticles();
-        if (!isCoarseTouch) resizeSparkleCanvas();
+        lastResizeWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+        redrawStaticBackdrops();
       }, 220);
     },
     { passive: true }
@@ -1687,18 +1489,12 @@
     'resize',
     () => {
       const curWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-      const widthChanged = curWidth !== lastResizeWidth;
-      if (!widthChanged && isTextInputElement(document.activeElement)) return;
-      if (widthChanged) {
-        lastResizeWidth = curWidth;
-        updateStableVh(false);
-      } else if (isCoarseTouch) {
-        return;
-      }
-      if (!bgVideoActive) resizeGalaxyFallback();
-      resizeShootingCanvas();
-      seedThemeParticles();
-      if (!isCoarseTouch) resizeSparkleCanvas();
+      const widthChanged = Math.abs(curWidth - lastResizeWidth) > 1;
+      // Ignore height-only resizes (e.g. mobile URL bar hide/show on scroll or virtual keyboard)
+      if (!widthChanged) return;
+      lastResizeWidth = curWidth;
+      updateStableVh(false);
+      redrawStaticBackdrops();
     },
     { passive: true }
   );
