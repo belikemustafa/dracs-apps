@@ -27,7 +27,7 @@ A quiet, full-bleed film-title-sequence launcher for **17 web apps** with a cont
 | `[` | **All Are Involved** | Party · 4 Multiplayer Games |
 | `]` | **First Thought** | Party · 10-Round Word Association |
 | `\` | **The Plant** | Party · Secret Bluff Trivia |
-| `;` | **Hero Roll** | Comic · Marvel, DC & Anime (150) |
+| `;` | **Hero Roll** | Comic · 5 Modes · 150 Heroes |
 | `'` | **Dead Weight** | Co-Op · 2P Coffin Physics |
 
 ## Shortcuts
