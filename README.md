@@ -1,6 +1,6 @@
 # Dracs Apps
 
-A quiet, full-bleed film-title-sequence launcher for **16 web apps** with a continuously playing `100lvh`-pinned background video, **11 curated themes** (defaulting to **Winter**), theme-matched quotes, and a subtle bespoke animation playing behind each quote.
+A quiet, full-bleed film-title-sequence launcher for **17 web apps** with a continuously playing `100lvh`-pinned background video, **11 curated themes** (defaulting to **Winter**), theme-matched quotes, and a subtle bespoke animation playing behind each quote.
 
 ## 11 Switchable Themes
 
@@ -8,7 +8,7 @@ A quiet, full-bleed film-title-sequence launcher for **16 web apps** with a cont
 - **Cosmos & Cinema:** **Supernova**, **Interstellar**
 - **Anime:** **Berserk**, **One Piece**, **Naruto**, **Chainsaw Man**, **Jujutsu Kaisen**
 
-## 16 Apps
+## 17 Apps
 
 | Key | App | Category |
 | :-: | :--- | :--- |
@@ -28,9 +28,10 @@ A quiet, full-bleed film-title-sequence launcher for **16 web apps** with a cont
 | `]` | **First Thought** | Party · 10-Round Word Association |
 | `\` | **The Plant** | Party · Secret Bluff Trivia |
 | `;` | **Hero Roll** | Comic · Marvel, DC & Anime (150) |
+| `'` | **Dead Weight** | Co-Op · 2P Coffin Physics |
 
 ## Shortcuts
 
-- `1`–`9`, `0`, `-`, `=`, `[`, `]`, `\`, `;` — Launch any app
+- `1`–`9`, `0`, `-`, `=`, `[`, `]`, `\`, `;`, `'` — Launch any app
 - `/` — Filter apps
 - `T` — Switch theme
