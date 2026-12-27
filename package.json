@@ -1,0 +1,11 @@
+{
+  "name": "dracs-apps",
+  "private": true,
+  "description": "Dracs Apps launcher smoke test runner",
+  "scripts": {
+    "test:smoke": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

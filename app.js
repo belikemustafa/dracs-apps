@@ -400,6 +400,9 @@
     window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches
   );
 
+  function isValidTheme(id) {
+    return typeof id === 'string' && Object.prototype.hasOwnProperty.call(THEMES, id);
+  }
   function safeStorageGet(key) {
     try { return window.localStorage.getItem(key); } catch (_e) { return null; }
   }
@@ -407,17 +410,32 @@
     try { window.localStorage.setItem(key, val); } catch (_e) { /* ignore */ }
   }
   function loadQuoteIndexMap() {
+    const clean = Object.create(null);
     const raw = safeStorageGet(STORAGE_QUOTE_IDX_KEY);
-    if (!raw) return {};
+    if (!raw || raw.length > 2048) return clean;
     try {
       const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : {};
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return clean;
+      for (const key of Object.keys(THEMES)) {
+        if (Object.prototype.hasOwnProperty.call(parsed, key)) {
+          const idx = parsed[key];
+          const max = THEMES[key].quotes.length;
+          if (Number.isInteger(idx) && idx >= 0 && idx < max) {
+            clean[key] = idx;
+          }
+        }
+      }
+      return clean;
     } catch (_e) {
-      return {};
+      return clean;
     }
   }
   function saveQuoteIndexMap(map) {
-    try { safeStorageSet(STORAGE_QUOTE_IDX_KEY, JSON.stringify(map)); } catch (_e) { /* ignore */ }
+    const out = {};
+    for (const key of Object.keys(THEMES)) {
+      if (Number.isInteger(map[key])) out[key] = map[key];
+    }
+    try { safeStorageSet(STORAGE_QUOTE_IDX_KEY, JSON.stringify(out)); } catch (_e) { /* ignore */ }
   }
   function isSafeHttpsUrl(rawUrl) {
     try { return new URL(rawUrl, window.location.origin).protocol === 'https:'; } catch (_e) { return false; }
@@ -537,17 +555,17 @@
   const videoDropOverlay = document.getElementById('video-drop-overlay');
   const backdropStatus = document.getElementById('backdrop-status');
 
-  let currentTheme =
-    document.documentElement.dataset.theme && THEMES[document.documentElement.dataset.theme]
-      ? document.documentElement.dataset.theme
-      : 'winter';
+  let currentTheme = isValidTheme(document.documentElement.dataset.theme)
+    ? document.documentElement.dataset.theme
+    : 'winter';
 
   let customVideoUrl = null;
+  let customVideoLoadToken = 0;
   let videoPlaying = false;
 
   function updateBlur(val, persist = false) {
     const num = parseFloat(val);
-    const clamped = Number.isNaN(num) ? 4 : Math.max(0, Math.min(20, num));
+    const clamped = !Number.isFinite(num) ? 4 : Math.max(0, Math.min(20, num));
     document.documentElement.style.setProperty('--bg-blur', `${clamped}px`);
     if (blurSlider && String(blurSlider.value) !== String(clamped)) blurSlider.value = String(clamped);
     if (blurValue) blurValue.textContent = `${clamped}px`;
@@ -601,6 +619,14 @@
       if (backdropStatus) backdropStatus.textContent = customVideoUrl ? 'Custom Video' : 'Live Video';
     });
     bgVideo.addEventListener('error', () => {
+      if (customVideoUrl) {
+        URL.revokeObjectURL(customVideoUrl);
+        customVideoUrl = null;
+        bgVideo.removeAttribute('src');
+        bgVideo.load();
+        showToast('Could not play custom video — restored default', 2200);
+        return;
+      }
       videoPlaying = false;
       bgVideo.classList.remove('is-playing');
       paintFallbackBackdrop();
@@ -609,24 +635,57 @@
     if (bgVideo.readyState >= 2) ensureVideoPlays();
   }
 
-  function loadCustomVideo(file) {
-    if (!file || !bgVideo) return;
-    if (!ALLOWED_VIDEO_MIMES.has((file.type || '').toLowerCase())) {
+  async function hasValidVideoSignature(file, mime) {
+    try {
+      const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      if (header.length < 8) return false;
+      if (mime === 'video/mp4') {
+        // ISO Base Media File Format: bytes 4..7 === 'ftyp'
+        return header[4] === 0x66 && header[5] === 0x74 && header[6] === 0x79 && header[7] === 0x70;
+      }
+      if (mime === 'video/webm') {
+        // EBML header: 1A 45 DF A3
+        return header[0] === 0x1a && header[1] === 0x45 && header[2] === 0xdf && header[3] === 0xa3;
+      }
+      if (mime === 'video/ogg') {
+        // Ogg capture pattern: 'OggS'
+        return header[0] === 0x4f && header[1] === 0x67 && header[2] === 0x67 && header[3] === 0x53;
+      }
+      return false;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  async function loadCustomVideo(file) {
+    if (!file || !bgVideo || !(file instanceof Blob)) return;
+    const mime = (file.type || '').toLowerCase();
+    if (!ALLOWED_VIDEO_MIMES.has(mime)) {
       showToast('Use .mp4, .webm, or .ogg video', 2200);
       return;
     }
-    if (file.size > MAX_CUSTOM_VIDEO_BYTES) {
-      showToast('Video exceeds 250 MB limit', 2200);
+    if (!Number.isFinite(file.size) || file.size <= 0 || file.size > MAX_CUSTOM_VIDEO_BYTES) {
+      showToast(file.size <= 0 ? 'Video file is empty' : 'Video exceeds 250 MB limit', 2200);
       return;
     }
+    const token = ++customVideoLoadToken;
+    const signatureOk = await hasValidVideoSignature(file, mime);
+    if (token !== customVideoLoadToken) return;
+    if (!signatureOk) {
+      showToast('Invalid or unsupported video file', 2200);
+      return;
+    }
+    let nextUrl = null;
     try {
+      nextUrl = URL.createObjectURL(file);
       if (customVideoUrl) URL.revokeObjectURL(customVideoUrl);
-      customVideoUrl = URL.createObjectURL(file);
+      customVideoUrl = nextUrl;
       bgVideo.src = customVideoUrl;
       bgVideo.load();
       ensureVideoPlays();
       showToast('Custom background video loaded', 1900);
     } catch (_e) {
+      if (nextUrl && nextUrl !== customVideoUrl) URL.revokeObjectURL(nextUrl);
       showToast('Could not load video', 2000);
     }
   }
@@ -644,9 +703,21 @@
     });
   }
 
+  function hasDraggedFiles(e) {
+    return Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+  }
+
   let dragDepth = 0;
+  function resetDropOverlay() {
+    dragDepth = 0;
+    if (videoDropOverlay) {
+      videoDropOverlay.classList.remove('is-visible');
+      videoDropOverlay.setAttribute('aria-hidden', 'true');
+    }
+  }
+
   window.addEventListener('dragenter', (e) => {
-    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+    if (hasDraggedFiles(e)) {
       dragDepth++;
       if (videoDropOverlay) {
         videoDropOverlay.classList.add('is-visible');
@@ -654,21 +725,22 @@
       }
     }
   });
-  window.addEventListener('dragover', (e) => e.preventDefault());
-  window.addEventListener('dragleave', () => {
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (dragDepth === 0 && videoDropOverlay) {
-      videoDropOverlay.classList.remove('is-visible');
-      videoDropOverlay.setAttribute('aria-hidden', 'true');
+  window.addEventListener('dragover', (e) => {
+    if (hasDraggedFiles(e)) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
     }
   });
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) resetDropOverlay();
+  });
+  window.addEventListener('dragend', resetDropOverlay);
+  window.addEventListener('blur', resetDropOverlay);
   window.addEventListener('drop', (e) => {
+    if (!hasDraggedFiles(e)) return;
     e.preventDefault();
-    dragDepth = 0;
-    if (videoDropOverlay) {
-      videoDropOverlay.classList.remove('is-visible');
-      videoDropOverlay.setAttribute('aria-hidden', 'true');
-    }
+    resetDropOverlay();
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (file) loadCustomVideo(file);
   });
@@ -2227,7 +2299,7 @@
     };
 
     window.clearTimeout(quoteFadeTimer);
-    if (!animate || !quoteContentEl || prefersReducedMotion) {
+    if (!animate || !quoteContentEl) {
       if (quoteContentEl) quoteContentEl.classList.remove('is-fading');
       writeTexts();
       return;
@@ -2237,7 +2309,7 @@
     quoteFadeTimer = window.setTimeout(() => {
       writeTexts();
       quoteContentEl.classList.remove('is-fading');
-    }, 170);
+    }, prefersReducedMotion ? 130 : 170);
   }
 
   function cycleCurrentThemeQuote() {
@@ -2252,20 +2324,67 @@
     });
   }
 
-  function togglePop(el) {
-    if (!el) return;
-    if (typeof el.togglePopover === 'function') {
-      try { el.togglePopover(); } catch (_e) { /* ignore */ }
-    } else {
-      el.classList.toggle(':popover-open');
+  let cachedDisplayTransitionSupport;
+  function canTransitionDisplay() {
+    if (cachedDisplayTransitionSupport !== undefined) return cachedDisplayTransitionSupport;
+    if (!window.CSS || typeof window.CSS.supports !== 'function' || !window.CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
     }
+    const probe = document.createElement('div');
+    probe.style.transition = 'display 1s allow-discrete';
+    probe.style.display = 'block';
+    document.body.appendChild(probe);
+    window.getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    cachedDisplayTransitionSupport = window.getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return cachedDisplayTransitionSupport;
   }
-  function hidePop(el) {
-    if (!el) return;
+
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS && typeof window.CSS.supports === 'function' && window.CSS.supports('overlay', 'auto') && canTransitionDisplay());
+  }
+
+  function isPopOpen(el) {
+    if (!el) return false;
+    if (typeof el.showPopover === 'function') {
+      try { return el.matches(':popover-open'); } catch (_e) { return false; }
+    }
+    return el.classList.contains(':popover-open');
+  }
+
+  async function hidePop(el) {
+    if (!el || !isPopOpen(el)) return;
     if (typeof el.hidePopover === 'function') {
+      if (!supportsTopLayerExit()) {
+        el.setAttribute('data-closing', '');
+        const animations = typeof el.getAnimations === 'function' ? el.getAnimations({ subtree: true }) : [];
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => window.setTimeout(r, 320)),
+          ]);
+        }
+        if (!el.hasAttribute('data-closing')) return;
+        el.removeAttribute('data-closing');
+      }
       try { if (el.matches(':popover-open')) el.hidePopover(); } catch (_e) { /* ignore */ }
     } else {
       el.classList.remove(':popover-open');
+    }
+  }
+
+  function togglePop(el) {
+    if (!el) return;
+    if (isPopOpen(el)) {
+      hidePop(el);
+      return;
+    }
+    el.removeAttribute('data-closing');
+    if (typeof el.showPopover === 'function') {
+      try { el.showPopover(); } catch (_e) { /* ignore */ }
+    } else {
+      el.classList.add(':popover-open');
     }
   }
 
@@ -2280,7 +2399,7 @@
 
   function applyTheme(themeId, options = {}) {
     const { persist = true, notify = true, chime = true, animateQuote = false } = options;
-    const nextId = THEMES[themeId] ? themeId : 'winter';
+    const nextId = isValidTheme(themeId) ? themeId : 'winter';
     currentTheme = nextId;
     const cfg = THEMES[nextId];
 
@@ -2304,7 +2423,7 @@
   themeRowBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const chosen = btn.dataset.themeChoice;
-      if (chosen && THEMES[chosen]) {
+      if (isValidTheme(chosen)) {
         applyTheme(chosen, { persist: true, notify: true, chime: true, animateQuote: true });
         hidePop(themePopover);
       }
@@ -2407,8 +2526,9 @@
     const name = el.dataset.name || 'app';
     el.classList.add('is-highlighted');
     playTone((parseFloat(el.dataset.note) || 659.25) * 1.2, 0.02, 0.18);
-    const popup = window.open(el.href, '_blank', 'noopener,noreferrer');
-    showToast(popup ? `Opening ${name}\u2026` : `Pop-up blocked \u2014 click "${name}"`, 2200);
+    // Per HTML spec, window.open with 'noopener' always returns null even when opening succeeds.
+    window.open(el.href, '_blank', 'noopener,noreferrer');
+    showToast(`Opening ${name}\u2026`, 1600);
     window.setTimeout(() => el.classList.remove('is-highlighted'), 450);
   }
 

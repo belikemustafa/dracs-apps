@@ -16,7 +16,7 @@
   var theme = 'winter';
   try {
     var saved = window.localStorage.getItem('dracs_apps_theme_v1');
-    if (saved && VALID[saved]) {
+    if (saved && Object.prototype.hasOwnProperty.call(VALID, saved)) {
       theme = saved;
     }
   } catch (_err) {
