@@ -20,6 +20,7 @@ const EXPECTED_APPS = [
   { id: 'portal-17', name: 'Dead Weight', href: 'https://dead-weight.belikemustafa.workers.dev/' },
   { id: 'portal-18', name: 'Codenames: Pop Edition', href: 'https://codenames-pop.belikemustafa.workers.dev/' },
   { id: 'portal-19', name: 'Flick That Card', href: 'https://flick-that-card.belikemustafa.workers.dev/' },
+  { id: 'portal-20', name: 'Clash Deck', href: 'https://clash-deck.belikemustafa.workers.dev/' },
 ] as const;
 
 async function setupDeterministicPage(page: Page): Promise<string[]> {
@@ -37,12 +38,12 @@ async function setupDeterministicPage(page: Page): Promise<string[]> {
 }
 
 test.describe('Dracs Apps smoke suite', () => {
-  test('renders all 19 app links with secure attributes and accurate category filters', async ({ page }) => {
+  test('renders all 20 app links with secure attributes and accurate category filters', async ({ page }) => {
     const errors = await setupDeterministicPage(page);
     await page.goto('/');
 
     const portalLinks = page.locator('#portal-grid a.quiet-item');
-    await expect(portalLinks).toHaveCount(19);
+    await expect(portalLinks).toHaveCount(20);
 
     for (const app of EXPECTED_APPS) {
       const link = page.locator(`#${app.id}`);
@@ -54,7 +55,7 @@ test.describe('Dracs Apps smoke suite', () => {
     }
 
     const filterGroup = page.getByRole('group', { name: 'Filter apps' });
-    await expect(filterGroup.getByRole('button', { name: /All 19/i })).toHaveAttribute('aria-pressed', 'true');
+    await expect(filterGroup.getByRole('button', { name: /All 20/i })).toHaveAttribute('aria-pressed', 'true');
 
     await filterGroup.getByRole('button', { name: /Media 4/i }).click();
     await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(4);
@@ -62,11 +63,11 @@ test.describe('Dracs Apps smoke suite', () => {
     await filterGroup.getByRole('button', { name: /Trivia 5/i }).click();
     await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(5);
 
-    await filterGroup.getByRole('button', { name: /Arcade 11/i }).click();
-    await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(11);
+    await filterGroup.getByRole('button', { name: /Arcade 12/i }).click();
+    await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(12);
 
-    await filterGroup.getByRole('button', { name: /All 19/i }).click();
-    await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(19);
+    await filterGroup.getByRole('button', { name: /All 20/i }).click();
+    await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(20);
 
     expect(errors).toEqual([]);
   });
@@ -107,13 +108,13 @@ test.describe('Dracs Apps smoke suite', () => {
     const searchBox = page.getByRole('searchbox', { name: 'Filter apps' });
     await page.keyboard.press('/');
     await expect(searchBox).toBeFocused();
-    await searchBox.fill('Flick');
+    await searchBox.fill('Clash Deck');
     await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(1);
-    await expect(page.locator('#portal-19')).toBeVisible();
+    await expect(page.locator('#portal-20')).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(searchBox).toHaveValue('');
-    await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(19);
+    await expect(page.locator('#portal-grid a.quiet-item:visible')).toHaveCount(20);
     await page.keyboard.press('Escape');
     await expect(searchBox).not.toBeFocused();
 
@@ -228,17 +229,17 @@ test.describe('Dracs Apps mobile viewport layout', () => {
     { label: 'standard phone 390x844', width: 390, height: 844 },
     { label: 'compact phone 375x667', width: 375, height: 667 },
   ]) {
-    test(`fits all 19 apps and footer cleanly with zero scroll on ${vp.label}`, async ({ page }) => {
+    test(`fits all 20 apps and footer cleanly with zero scroll on ${vp.label}`, async ({ page }) => {
       const errors = await setupDeterministicPage(page);
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/');
 
-      await expect(page.locator('#portal-grid a.quiet-item')).toHaveCount(19);
+      await expect(page.locator('#portal-grid a.quiet-item')).toHaveCount(20);
 
       const metrics = await page.evaluate(() => {
         const doc = document.documentElement;
         const first = document.getElementById('portal-1')?.getBoundingClientRect();
-        const last = document.getElementById('portal-19')?.getBoundingClientRect();
+        const last = document.getElementById('portal-20')?.getBoundingClientRect();
         const footer = document.querySelector('.site-footer')?.getBoundingClientRect();
         const filters = document.querySelector('.index-filters')?.getBoundingClientRect();
         const arcadeBtn = document.querySelector('.filter-link[data-filter="games"]')?.getBoundingClientRect();
