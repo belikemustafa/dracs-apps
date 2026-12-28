@@ -27,7 +27,7 @@ A quiet, full-bleed film-title-sequence launcher for **20 web apps** with a cont
 | `[` | **All Are Involved** | Party · 4 Multiplayer Games |
 | `]` | **First Thought** | Party · 10-Round Word Association |
 | `\` | **The Plant** | Party · Secret Bluff Trivia |
-| `;` | **Hero Roll** | Comic · 5 Modes · 150 Heroes |
+| `;` | **Hero Roll** | Comic · 5 Modes · 300 Heroes |
 | `'` | **Dead Weight** | Co-Op · 2P Coffin Physics |
 | `,` | **Codenames: Pop Edition** | Party · Movies, Anime & TV · 3 Modes |
 | `.` | **Flick That Card** | TCG · 8 Anime Sets · 80 Cards |
