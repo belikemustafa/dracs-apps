@@ -1,6 +1,6 @@
 # Dracs Apps
 
-A quiet, full-bleed film-title-sequence launcher for **20 web apps** with a continuously playing `100lvh`-pinned background video, **11 curated themes** (defaulting to **Winter**), theme-matched quotes, and a subtle bespoke animation playing behind each quote.
+A quiet, full-bleed film-title-sequence launcher for **19 web apps** with a continuously playing `100lvh`-pinned background video, **11 curated themes** (defaulting to **Winter**), theme-matched quotes, and a subtle bespoke animation playing behind each quote.
 
 ## 11 Switchable Themes
 
@@ -8,7 +8,7 @@ A quiet, full-bleed film-title-sequence launcher for **20 web apps** with a cont
 - **Cosmos & Cinema:** **Supernova**, **Interstellar**
 - **Anime:** **Berserk**, **One Piece**, **Naruto**, **Chainsaw Man**, **Jujutsu Kaisen**
 
-## 20 Apps
+## 19 Apps
 
 | Key | App | Category |
 | :-: | :--- | :--- |
@@ -31,10 +31,9 @@ A quiet, full-bleed film-title-sequence launcher for **20 web apps** with a cont
 | `'` | **Dead Weight** | Co-Op · 2P Coffin Physics |
 | `,` | **Codenames: Pop Edition** | Party · Movies, Anime & TV · 3 Modes |
 | `.` | **Flick That Card** | TCG · 8 Anime Sets · 80 Cards |
-| `` ` `` | **Clash Deck** | 1v1 · Link/QR & AI · 3 Card Modes |
 
 ## Shortcuts
 
-- `1`–`9`, `0`, `-`, `=`, `[`, `]`, `\`, `;`, `'`, `,`, `.`, `` ` `` — Launch any app
+- `1`–`9`, `0`, `-`, `=`, `[`, `]`, `\`, `;`, `'`, `,`, `.` — Launch any app
 - `/` — Filter apps
 - `T` — Switch theme
